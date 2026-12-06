@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Glyph — Modern macOS Icon Customizer (SIP-Safe &amp; SSV Mode)</title>
-  <meta name="description" content="Native SwiftUI macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and full SSV System & Finder icon replacement." />
+  <meta name="description" content="Native SwiftUI macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and full SSV System & Finder icon replacement. Built with PrismUI by ConradZn." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
   <meta name="theme-color" content="#07090D" />
@@ -26,9 +26,10 @@
       --accent-indigo: #6355D4;
       --accent-lilac: #C06BFF;
       --accent-green: #16A34A;
+      --accent-amber: #D97706;
       --accent: linear-gradient(120deg, #6355D4 0%, #9E3CE8 52%, #C06BFF 100%);
       --shadow-sm: 0 2px 14px rgba(14, 16, 24, 0.05);
-      --shadow-md: 0 18px 50px rgba(14, 16, 24, 0.08);
+      --shadow-md: 0 18px 50px rgba(14, 16, 24, 0.09);
       --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       color-scheme: light dark;
@@ -47,6 +48,7 @@
       --accent-indigo: #7D2FF1;
       --accent-lilac: #DC9BFF;
       --accent-green: #39D98A;
+      --accent-amber: #FABA47;
       --accent: linear-gradient(120deg, #7D2FF1 0%, #A758FF 52%, #DC9BFF 100%);
       --shadow-sm: 0 2px 20px rgba(0, 0, 0, 0.45);
       --shadow-md: 0 24px 64px rgba(0, 0, 0, 0.65);
@@ -55,6 +57,7 @@
     html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
     body { font-family: var(--font-sans); background: var(--canvas); color: var(--text); line-height: 1.55; overflow-x: hidden; transition: background-color 0.25s ease, color 0.25s ease; }
     a { color: inherit; text-decoration: none; }
+    code { font-family: var(--font-mono); font-size: 0.9em; padding: 2px 6px; border-radius: 6px; background: var(--surface-subtle); border: 1px solid var(--border); }
     .ambient-glow { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(620px circle at 82% 8%, rgba(167, 88, 255, 0.18), transparent 62%), radial-gradient(500px circle at 12% 72%, rgba(125, 47, 241, 0.12), transparent 65%); }
     .header-wrap { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 16px; pointer-events: none; }
     .header-bar { pointer-events: auto; max-width: 980px; margin: 0 auto; padding: 8px 12px 8px 16px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(28px) saturate(2.1); -webkit-backdrop-filter: blur(28px) saturate(2.1); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -66,33 +69,70 @@
     .github-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); }
     .icon-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; padding: 6px 10px; border-radius: 9999px; font-size: 12.5px; font-weight: 600; font-family: var(--font-sans); }
     .icon-btn:hover { color: var(--text); background: var(--surface-subtle); border-color: var(--border); }
-    main { max-width: 1000px; margin: 0 auto; padding: 124px 20px 64px; }
-    .hero { text-align: center; max-width: 760px; margin: 0 auto 60px; }
+    main { max-width: 1020px; margin: 0 auto; padding: 124px 20px 64px; }
+    .hero { text-align: center; max-width: 780px; margin: 0 auto 48px; }
     .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; border: 1px solid rgba(167, 88, 255, 0.32); background: rgba(167, 88, 255, 0.11); color: var(--accent-lilac); font-size: 12.5px; font-weight: 600; margin-bottom: 22px; }
     html[data-resolved-theme="light"] .badge { color: var(--accent-violet); }
     .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
     h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 18px; }
     .grad-text { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .hero-sub { font-size: clamp(16px, 2vw, 18.5px); color: var(--text-secondary); max-width: 630px; margin: 0 auto 30px; }
+    .hero-sub { font-size: clamp(16px, 2vw, 18.5px); color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; }
     .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
-    .btn-primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 9999px; background: linear-gradient(120deg, #7D2FF1 0%, #A758FF 100%); color: #FFFFFF; font-weight: 650; font-size: 15px; box-shadow: 0 10px 30px rgba(167, 88, 255, 0.34); transition: transform 0.16s ease; }
-    .btn-primary:hover { transform: translateY(-2px); }
-    .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 9999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-weight: 600; font-size: 15px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 9999px; background: linear-gradient(120deg, #7D2FF1 0%, #A758FF 100%); color: #FFFFFF; font-weight: 650; font-size: 15px; box-shadow: 0 10px 30px rgba(167, 88, 255, 0.34); transition: transform 0.16s ease, box-shadow 0.16s ease; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(167, 88, 255, 0.44); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 9999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-weight: 600; font-size: 15px; transition: border-color 0.16s ease; }
+    .btn-secondary:hover { border-color: var(--accent-violet); }
     .meta-note { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
-    .section { margin-bottom: 64px; }
+
+    /* Interactive Screenshot Showcase */
+    .showcase { margin: 0 auto 72px; }
+    .shot-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .shot-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-secondary); font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
+    .shot-tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .shot-tab.active { background: linear-gradient(120deg, #7D2FF1 0%, #A758FF 100%); color: #FFFFFF; border-color: transparent; box-shadow: 0 8px 24px rgba(167, 88, 255, 0.30); }
+    .shot-frame { border-radius: 24px; border: 1px solid var(--border); background: radial-gradient(500px circle at 50% 0%, rgba(167, 88, 255, 0.10), transparent 70%), var(--surface-solid); padding: 18px; box-shadow: var(--shadow-md); text-align: center; }
+    .shot-frame img { width: 100%; max-width: 940px; height: auto; display: block; margin: 0 auto; border-radius: 14px; }
+    .shot-caption { margin-top: 12px; font-size: 13.5px; color: var(--text-secondary); }
+
+    .section { margin-bottom: 72px; }
     .section-eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-violet); margin-bottom: 8px; }
     .section-title { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; font-weight: 700; margin-bottom: 12px; }
-    .section-desc { color: var(--text-secondary); max-width: 680px; margin-bottom: 26px; font-size: 15.5px; }
+    .section-desc { color: var(--text-secondary); max-width: 700px; margin-bottom: 26px; font-size: 15.5px; }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .card { padding: 24px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-solid); box-shadow: var(--shadow-sm); }
     .card-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(167, 88, 255, 0.14); color: var(--accent-violet); margin-bottom: 14px; font-size: 19px; }
     .card h3 { font-size: 17px; font-weight: 650; margin-bottom: 8px; }
     .card p { font-size: 14px; color: var(--text-secondary); }
+
+    /* Comparison Table */
+    .table-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-solid); box-shadow: var(--shadow-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-weight: 650; color: var(--text); background: var(--surface-subtle); font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+    tr:last-child td { border-bottom: none; }
+    td { color: var(--text-secondary); }
+    td:first-child { color: var(--text); font-weight: 550; }
+    .ok { color: var(--accent-green); font-weight: 650; }
+    .warn { color: var(--accent-amber); font-weight: 650; }
+
+    /* Code Block */
+    .code-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-subtle); font-family: var(--font-mono); font-size: 13px; color: var(--accent-lilac); margin-top: 14px; overflow-x: auto; }
+    html[data-resolved-theme="light"] .code-box { color: var(--accent-indigo); }
+    .copy-btn { flex-shrink: 0; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 9999px; cursor: pointer; }
+    .copy-btn:hover { border-color: var(--accent-violet); color: var(--accent-violet); }
+
+    .steps-list { display: grid; gap: 12px; margin-top: 18px; }
+    .step-item { display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface-solid); }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; background: rgba(167, 88, 255, 0.16); color: var(--accent-violet); font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+    .step-item h4 { font-size: 15px; font-weight: 650; margin-bottom: 4px; }
+    .step-item p { font-size: 13.5px; color: var(--text-secondary); }
+
     footer { border-top: 1px solid var(--border); padding: 28px 20px 44px; color: var(--text-secondary); font-size: 13.5px; }
     .footer-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .made-with { display: inline-flex; align-items: center; gap: 6px; }
     .made-with a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--text); }
-    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } .nav-link { display: none; } }
+    @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .nav-link { display: none; } }
   </style>
 </head>
 <body>
@@ -104,8 +144,10 @@
         <span>Glyph</span>
       </a>
       <nav class="nav-right">
+        <a class="nav-link" href="#preview" data-i18n="navPreview">Screenshots</a>
         <a class="nav-link" href="#modes" data-i18n="navModes">Dual Mode</a>
         <a class="nav-link" href="#features" data-i18n="navFeatures">Features</a>
+        <a class="nav-link" href="#install" data-i18n="navInstall">Install</a>
         <button class="icon-btn" id="langBtn">🌐 <span id="langCode">EN</span></button>
         <button class="icon-btn" id="themeBtn">◐</button>
         <a class="github-pill" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener">GitHub</a>
@@ -133,39 +175,135 @@
         </a>
         <a class="btn-secondary" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener" data-i18n="ctaSource">View on GitHub</a>
       </div>
-      <div class="meta-note" data-i18n="metaNote">Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC</div>
+      <div class="meta-note" data-i18n="metaNote">PrismUI · Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC</div>
+    </section>
+
+    <section class="showcase" id="preview">
+      <div class="shot-tabs">
+        <button class="shot-tab active" data-shot="apps" data-i18n="tabApps">Apps &amp; Squircle Builder</button>
+        <button class="shot-tab" data-shot="folders" data-i18n="tabFolders">Folders &amp; SIP-Safe Dock Launchers</button>
+        <button class="shot-tab" data-shot="ssv" data-i18n="tabSSV">System SSV Mode</button>
+      </div>
+      <div class="shot-frame">
+        <img id="shotImg" src="./screenshots/apps.png" alt="Glyph macOS app preview" />
+        <p class="shot-caption" id="shotCaption" data-i18n="capApps">Search /Applications &amp; ~/Applications, drag &amp; drop PNG/ICNS/JPG/SVG, auto-mask into a macOS Tahoe squircle, and apply or restore in one click.</p>
+      </div>
     </section>
 
     <section class="section" id="modes">
       <div class="section-eyebrow" data-i18n="modesEyebrow">Dual Mode Architecture</div>
       <h2 class="section-title" data-i18n="modesTitle">Full power whether SIP is on or off.</h2>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-icon">🛡️</div>
-          <h3 data-i18n="m1Title">Standard Mode (SIP Enabled)</h3>
-          <p data-i18n="m1Desc">Drag &amp; drop any image onto any app in /Applications, folder, or drive. Includes automatic macOS Squircle masking, 1-click backups &amp; restore, plus SIP-safe native Dock Launchers for Apple system apps (Safari, Notes, Mail, Messages).</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">⚡</div>
-          <h3 data-i18n="m2Title">SSV System Mode (SIP Disabled)</h3>
-          <p data-i18n="m2Desc">Automatically detects disabled SIP &amp; Authenticated Root to unlock 1-click SSV root mounting, direct /System/Applications icon swaps, custom Finder Dock icons (1x &amp; 2x PNG auto-generation), and automated bless snapshot creation.</p>
-        </div>
+      <p class="section-desc" data-i18n="modesDesc">Glyph detects your macOS security state live and unlocks the right workflow automatically — zero hacks required when SIP is enabled, full SSV snapshot automation when disabled.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thCap">Capability</th>
+              <th data-i18n="thStd">🛡️ Standard Mode (SIP On)</th>
+              <th data-i18n="thSSV">⚡ SSV System Mode (SIP Off)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="r1c1">/Applications &amp; ~/Applications apps</td>
+              <td class="ok" data-i18n="r1c2">✓ Instant apply &amp; restore</td>
+              <td class="ok" data-i18n="r1c3">✓ Instant apply &amp; restore</td>
+            </tr>
+            <tr>
+              <td data-i18n="r2c1">Folders, files &amp; external drives</td>
+              <td class="ok" data-i18n="r2c2">✓ Instant (NSWorkspace)</td>
+              <td class="ok" data-i18n="r2c3">✓ Instant (NSWorkspace)</td>
+            </tr>
+            <tr>
+              <td data-i18n="r3c1">Auto macOS Squircle Builder (824/1024 HIG)</td>
+              <td class="ok" data-i18n="r3c2">✓ Built-in</td>
+              <td class="ok" data-i18n="r3c3">✓ Built-in</td>
+            </tr>
+            <tr>
+              <td data-i18n="r4c1">Apple system apps (Safari, Notes, Mail…)</td>
+              <td class="ok" data-i18n="r4c2">✓ SIP-safe native Dock Launchers</td>
+              <td class="ok" data-i18n="r4c3">✓ Direct /System/Applications swap</td>
+            </tr>
+            <tr>
+              <td data-i18n="r5c1">Finder Dock icon (finder.png &amp; @2x)</td>
+              <td data-i18n="r5c2">— Requires SSV write access</td>
+              <td class="ok" data-i18n="r5c3">✓ Auto 128px &amp; 256px Dock swap</td>
+            </tr>
+            <tr>
+              <td data-i18n="r6c1">APFS Snapshot commit (bless) &amp; cache flush</td>
+              <td data-i18n="r6c2">Not needed</td>
+              <td class="ok" data-i18n="r6c3">✓ Built-in 1-click commit</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
     <section class="section" id="features">
-      <div class="section-eyebrow" data-i18n="featEyebrow">Built for Speed &amp; Polish</div>
-      <h2 class="section-title" data-i18n="featTitle">Designed for macOS Tahoe.</h2>
-      <div class="grid-2">
+      <div class="section-eyebrow" data-i18n="featEyebrow">Built with PrismUI</div>
+      <h2 class="section-title" data-i18n="featTitle">Crafted for speed, safety &amp; macOS Tahoe.</h2>
+      <div class="grid-3">
         <div class="card">
           <div class="card-icon">✦</div>
           <h3 data-i18n="f1Title">Auto macOS Squircle Builder</h3>
-          <p data-i18n="f1Desc">Drop any PNG, JPG, SVG, or ICNS and let Glyph mask it into Apple's exact 824/1024 squircle geometry with soft elevation shadow and subtle glass rim.</p>
+          <p data-i18n="f1Desc">Drop any PNG, JPG, TIFF, SVG, or ICNS and let Glyph frame it into Apple's exact 824/1024 HIG squircle with soft elevation shadow and subtle glass rim.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3 data-i18n="f2Title">SIP-Safe Dock Launchers</h3>
+          <p data-i18n="f2Desc">Generate lightweight native .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Calculator — custom Dock icons without disabling SIP.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3 data-i18n="f3Title">1-Click SSV Mount &amp; Bless</h3>
+          <p data-i18n="f3Desc">With SIP &amp; Authenticated Root disabled, Glyph handles mounting /tmp/glyph_mount, backing up original .icns files, swapping Finder PNGs, and committing snapshots.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">↩️</div>
+          <h3 data-i18n="f4Title">Automatic Backups &amp; Restore</h3>
+          <p data-i18n="f4Desc">Never lose an original icon. Every customized app or system resource can be restored in one click, with instant Dock and IconServices cache refresh.</p>
         </div>
         <div class="card">
           <div class="card-icon">🌐</div>
-          <h3 data-i18n="f2Title">6 Languages &amp; Instant Cache Flush</h3>
-          <p data-i18n="f2Desc">Localized in Czech, English, Slovak, German, Spanish, and Italian, with built-in Dock restart and managed icon restore history.</p>
+          <h3 data-i18n="f5Title">6 Languages Instantly</h3>
+          <p data-i18n="f5Desc">Switch live between English, Czech, Slovak, German, Spanish, and Italian directly from the floating PrismUI header bar.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🪶</div>
+          <h3 data-i18n="f6Title">Zero-Dependency SwiftUI</h3>
+          <p data-i18n="f6Desc">Pure native SwiftUI &amp; AppKit (~2 MB app, no Electron, no background daemon) — part of ConradZn's PrismUI macOS suite alongside Aera and LenSMC.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="section-eyebrow" data-i18n="instEyebrow">Getting Started</div>
+      <h2 class="section-title" data-i18n="instTitle">Ready in 30 seconds.</h2>
+      <div class="steps-list">
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <div>
+            <h4 data-i18n="s1Title">Install Glyph.app</h4>
+            <p data-i18n="s1Desc">Download Glyph-v1.0.dmg from GitHub Releases and drag Glyph.app to /Applications. Standard Mode (apps, folders, drives, Dock Launchers) works immediately with full SIP enabled.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <div>
+            <h4 data-i18n="s2Title">Optional: Enable SSV System Mode</h4>
+            <p data-i18n="s2Desc">Only if you want direct /System/Applications and Finder Dock icon replacement, run this in macOS Recovery Terminal and reboot:</p>
+            <div class="code-box">
+              <span id="ssvCmd">csrutil disable &amp;&amp; csrutil authenticated-root disable</span>
+              <button class="copy-btn" id="copyBtn" data-i18n="copyBtn">Copy</button>
+            </div>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <div>
+            <h4 data-i18n="s3Title">Or Build from Source</h4>
+            <p data-i18n="s3Desc">Clone the repository and run ./build_app.sh on any Mac with Xcode Command Line Tools installed — zero third-party packages required.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -179,6 +317,10 @@
         <span>· <strong>PrismUI</strong> (ConradZn Identity) · MIT License</span>
       </div>
       <div class="made-with" style="gap:14px;">
+        <a href="https://conradzn.github.io/Aera/">Aera</a>
+        <span>·</span>
+        <a href="https://conradzn.github.io/LenSMC/">LenSMC</a>
+        <span>·</span>
         <a href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener" style="color:var(--accent-violet);">☕ Buy Me a Coffee</a>
         <span>·</span>
         <span>developed by</span>
@@ -188,37 +330,89 @@
   </footer>
 
   <script>
+    const shots = {
+      apps: "./screenshots/apps.png",
+      folders: "./screenshots/folders.png",
+      ssv: "./screenshots/ssv.png"
+    };
+    let activeShot = "apps";
+
     const i18n = {
       en: {
-        navModes: "Dual Mode", navFeatures: "Features",
+        navPreview: "Screenshots", navModes: "Dual Mode", navFeatures: "Features", navInstall: "Install",
         heroBadge: "v1.0 · Works with SIP On & Off · macOS 13–26 Tahoe",
         heroTitle1: "Every macOS icon,", heroTitle2: "crafted your way.",
         heroSub: "A native SwiftUI icon customizer with dual-mode power: customize apps, folders, drives, and Apple Dock Launchers with full SIP enabled — or unlock SSV System Mode for direct /System/Applications & Finder icon swaps.",
         ctaDownload: "Download Glyph v1.0", ctaSource: "View on GitHub",
-        metaNote: "Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC",
+        metaNote: "PrismUI · Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC",
+        tabApps: "Apps & Squircle Builder", tabFolders: "Folders & SIP-Safe Dock Launchers", tabSSV: "System SSV Mode",
+        capApps: "Search /Applications & ~/Applications, drag & drop PNG/ICNS/JPG/SVG, auto-mask into a macOS Tahoe squircle, and apply or restore in one click.",
+        capFolders: "Customize any folder or external drive, and generate SIP-safe native Dock Launchers for Safari, Notes, Mail, Messages, and other Apple system apps.",
+        capSSV: "Live SIP & Authenticated Root detection with copyable Recovery commands, 1-click SSV volume mounting, direct /System/Applications & Finder swaps, and bless snapshots.",
         modesEyebrow: "Dual Mode Architecture", modesTitle: "Full power whether SIP is on or off.",
-        m1Title: "Standard Mode (SIP Enabled)", m1Desc: "Drag & drop any image onto any app in /Applications, folder, or drive. Includes automatic macOS Squircle masking, 1-click backups & restore, plus SIP-safe native Dock Launchers for Apple system apps (Safari, Notes, Mail, Messages).",
-        m2Title: "SSV System Mode (SIP Disabled)", m2Desc: "Automatically detects disabled SIP & Authenticated Root to unlock 1-click SSV root mounting, direct /System/Applications icon swaps, custom Finder Dock icons (1x & 2x PNG auto-generation), and automated bless snapshot creation.",
-        featEyebrow: "Built for Speed & Polish", featTitle: "Designed for macOS Tahoe.",
-        f1Title: "Auto macOS Squircle Builder", f1Desc: "Drop any PNG, JPG, SVG, or ICNS and let Glyph mask it into Apple's exact 824/1024 squircle geometry with soft elevation shadow and subtle glass rim.",
-        f2Title: "6 Languages & Instant Cache Flush", f2Desc: "Localized in Czech, English, Slovak, German, Spanish, and Italian, with built-in Dock restart and managed icon restore history."
+        modesDesc: "Glyph detects your macOS security state live and unlocks the right workflow automatically — zero hacks required when SIP is enabled, full SSV snapshot automation when disabled.",
+        thCap: "Capability", thStd: "🛡️ Standard Mode (SIP On)", thSSV: "⚡ SSV System Mode (SIP Off)",
+        r1c1: "/Applications & ~/Applications apps", r1c2: "✓ Instant apply & restore", r1c3: "✓ Instant apply & restore",
+        r2c1: "Folders, files & external drives", r2c2: "✓ Instant (NSWorkspace)", r2c3: "✓ Instant (NSWorkspace)",
+        r3c1: "Auto macOS Squircle Builder (824/1024 HIG)", r3c2: "✓ Built-in", r3c3: "✓ Built-in",
+        r4c1: "Apple system apps (Safari, Notes, Mail…)", r4c2: "✓ SIP-safe native Dock Launchers", r4c3: "✓ Direct /System/Applications swap",
+        r5c1: "Finder Dock icon (finder.png & @2x)", r5c2: "— Requires SSV write access", r5c3: "✓ Auto 128px & 256px Dock swap",
+        r6c1: "APFS Snapshot commit (bless) & cache flush", r6c2: "Not needed", r6c3: "✓ Built-in 1-click commit",
+        featEyebrow: "Built with PrismUI", featTitle: "Crafted for speed, safety & macOS Tahoe.",
+        f1Title: "Auto macOS Squircle Builder", f1Desc: "Drop any PNG, JPG, TIFF, SVG, or ICNS and let Glyph frame it into Apple's exact 824/1024 HIG squircle with soft elevation shadow and subtle glass rim.",
+        f2Title: "SIP-Safe Dock Launchers", f2Desc: "Generate lightweight native .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Calculator — custom Dock icons without disabling SIP.",
+        f3Title: "1-Click SSV Mount & Bless", f3Desc: "With SIP & Authenticated Root disabled, Glyph handles mounting /tmp/glyph_mount, backing up original .icns files, swapping Finder PNGs, and committing snapshots.",
+        f4Title: "Automatic Backups & Restore", f4Desc: "Never lose an original icon. Every customized app or system resource can be restored in one click, with instant Dock and IconServices cache refresh.",
+        f5Title: "6 Languages Instantly", f5Desc: "Switch live between English, Czech, Slovak, German, Spanish, and Italian directly from the floating PrismUI header bar.",
+        f6Title: "Zero-Dependency SwiftUI", f6Desc: "Pure native SwiftUI & AppKit (~2 MB app, no Electron, no background daemon) — part of ConradZn's PrismUI macOS suite alongside Aera and LenSMC.",
+        instEyebrow: "Getting Started", instTitle: "Ready in 30 seconds.",
+        s1Title: "Install Glyph.app", s1Desc: "Download Glyph-v1.0.dmg from GitHub Releases and drag Glyph.app to /Applications. Standard Mode (apps, folders, drives, Dock Launchers) works immediately with full SIP enabled.",
+        s2Title: "Optional: Enable SSV System Mode", s2Desc: "Only if you want direct /System/Applications and Finder Dock icon replacement, run this in macOS Recovery Terminal and reboot:",
+        s3Title: "Or Build from Source", s3Desc: "Clone the repository and run ./build_app.sh on any Mac with Xcode Command Line Tools installed — zero third-party packages required.",
+        copyBtn: "Copy", copiedBtn: "Copied!"
       },
       cs: {
-        navModes: "Dva režimy", navFeatures: "Funkce",
+        navPreview: "Ukázky", navModes: "Dva režimy", navFeatures: "Funkce", navInstall: "Instalace",
         heroBadge: "v1.0 · Funguje se SIPem i bez SIPu · macOS 13–26 Tahoe",
         heroTitle1: "Každá ikona v macOS,", heroTitle2: "přesně podle tebe.",
         heroSub: "Nativní SwiftUI aplikace pro úpravu ikon se dvěma režimy: upravuj aplikace, složky, disky i Apple Dock Launchery se zapnutým SIPem — nebo odemkni SSV System Mode pro přímou výměnu ikon v /System/Applications a Finderu.",
         ctaDownload: "Stáhnout Glyph v1.0", ctaSource: "Zobrazit na GitHubu",
-        metaNote: "Nativní SwiftUI · Auto macOS Squircle · 6 jazyků · Nástupce MOIC",
+        metaNote: "PrismUI · Nativní SwiftUI · Auto macOS Squircle · 6 jazyků · Nástupce MOIC",
+        tabApps: "Aplikace a Squircle Builder", tabFolders: "Složky a SIP-Safe Dock Launchery", tabSSV: "Systémový režim SSV",
+        capApps: "Vyhledávej v /Applications a ~/Applications, přetáhni PNG/ICNS/JPG/SVG, automaticky vyřízni do macOS Tahoe squircle a aplikuj nebo obnov jedním kliknutím.",
+        capFolders: "Uprav ikonu libovolné složky nebo externího disku a vytvářej SIP-safe nativní Dock Launchery pro Safari, Poznámky, Mail, Zprávy a další Apple aplikace.",
+        capSSV: "Živá detekce SIP a Authenticated Root s příkazy pro Recovery na 1 klik, připojení SSV svazku, přímá výměna ikon v /System/Applications i Finderu a uložení snapshotu.",
         modesEyebrow: "Dva režimy v jedné aplikaci", modesTitle: "Plná síla se zapnutým i vypnutým SIPem.",
-        m1Title: "Standardní režim (SIP zapnutý)", m1Desc: "Přetáhni libovolný obrázek na aplikaci v /Applications, složku nebo disk. Obsahuje automatický macOS Squircle ořez, 1-klik zálohy i obnovení a SIP-safe nativní Dock Launchery pro Apple aplikace (Safari, Poznámky, Mail, Zprávy).",
-        m2Title: "SSV Systémový režim (SIP vypnutý)", m2Desc: "Automaticky rozpozná vypnutý SIP a Authenticated Root a odemkne 1-klik připojení SSV, přímou výměnu ikon v /System/Applications, vlastní ikonu Finderu v Docku (auto 1x/2x PNG) a bezpečné uložení snapshotu (bless).",
-        featEyebrow: "Rychlé a čisté", featTitle: "Navrženo pro macOS Tahoe.",
-        f1Title: "Auto macOS Squircle Builder", f1Desc: "Přetáhni PNG, JPG, SVG nebo ICNS a Glyph ho automaticky vyřízne do přesných proporcí macOS ikony se stínem a jemným skleněným lemem.",
-        f2Title: "6 jazyků a okamžité obnovení Docku", f2Desc: "Kompletně v češtině, angličtině, slovenštině, němčině, španělštině a italštině, včetně správy záloh a restartu Docku."
+        modesDesc: "Glyph automaticky rozpozná stav zabezpečení macOS a odemkne odpovídající nástroje — bez vypínání SIPu funguje okamžitě, s vypnutým SIPem zvládne kompletní SSV zápis.",
+        thCap: "Funkce", thStd: "🛡️ Standardní režim (SIP zapnutý)", thSSV: "⚡ SSV Systémový režim (SIP vypnutý)",
+        r1c1: "Aplikace v /Applications a ~/Applications", r1c2: "✓ Okamžitá změna i obnova", r1c3: "✓ Okamžitá změna i obnova",
+        r2c1: "Složky, soubory a externí disky", r2c2: "✓ Okamžitě (NSWorkspace)", r2c3: "✓ Okamžitě (NSWorkspace)",
+        r3c1: "Auto macOS Squircle Builder (824/1024 HIG)", r3c2: "✓ Vestavěno", r3c3: "✓ Vestavěno",
+        r4c1: "Systémové Apple appky (Safari, Poznámky…)", r4c2: "✓ SIP-safe nativní Dock Launchery", r4c3: "✓ Přímá výměna v /System/Applications",
+        r5c1: "Ikona Finderu v Docku (finder.png & @2x)", r5c2: "— Vyžaduje zápis do SSV", r5c3: "✓ Auto 128px & 256px výměna v Docku",
+        r6c1: "APFS Snapshot commit (bless) a vymazání cache", r6c2: "Není potřeba", r6c3: "✓ Vestavěný 1-klik commit",
+        featEyebrow: "Postaveno na PrismUI", featTitle: "Rychlé, bezpečné a navržené pro macOS Tahoe.",
+        f1Title: "Auto macOS Squircle Builder", f1Desc: "Přetáhni PNG, JPG, TIFF, SVG nebo ICNS a Glyph ho automaticky usadí do přesných Apple proporcí 824/1024 se stínem a jemným skleněným lemem.",
+        f2Title: "SIP-Safe Dock Launchery", f2Desc: "Vytvářej lehké nativní .app launchery v ~/Applications/Glyph Launchers pro Safari, Poznámky, Zprávy nebo Kalkulačku — vlastní ikony v Docku bez vypínání SIPu.",
+        f3Title: "1-Klik SSV Mount a Bless", f3Desc: "S vypnutým SIP a Authenticated Root zvládne Glyph připojit /tmp/glyph_mount, zálohovat původní .icns, vyměnit ikonu Finderu a zapsat snapshot.",
+        f4Title: "Automatické zálohy a obnova", f4Desc: "O původní ikonu nikdy nepřijdeš. Každou upravenou aplikaci nebo systémový soubor vrátíš zpět jedním kliknutím včetně restartu Docku.",
+        f5Title: "6 jazyků okamžitě", f5Desc: "Přepínej za běhu mezi češtinou, angličtinou, slovenštinou, němčinou, španělštinou a italštinou přímo z horní PrismUI lišty.",
+        f6Title: "Zero-Dependency SwiftUI", f6Desc: "Čisté nativní SwiftUI a AppKit (~2 MB, žádný Electron, žádný daemon na pozadí) — součást ConradZn rodiny PrismUI vedle Aery a LenSMC.",
+        instEyebrow: "Jak začít", instTitle: "Připraveno za 30 sekund.",
+        s1Title: "Nainstaluj Glyph.app", s1Desc: "Stáhni Glyph-v1.0.dmg z GitHub Releases a přetáhni Glyph.app do /Applications. Standardní režim (aplikace, složky, disky, Dock Launchery) funguje okamžitě i se zapnutým SIPem.",
+        s2Title: "Volitelně: Odemkni SSV System Mode", s2Desc: "Pouze pokud chceš přímo měnit ikony v /System/Applications a ikonu Finderu v Docku, spusť v Terminálu v macOS Recovery:",
+        s3Title: "Nebo sestav ze zdrojáků", s3Desc: "Naklonuj repozitář a spusť ./build_app.sh na jakémkoli Macu s Xcode Command Line Tools — bez jediného externího balíčku.",
+        copyBtn: "Kopírovat", copiedBtn: "Zkopírováno!"
       }
     };
+
     let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+
+    function updateCaption() {
+      const key = activeShot === "apps" ? "capApps" : (activeShot === "folders" ? "capFolders" : "capSSV");
+      document.getElementById("shotCaption").textContent = i18n[lang][key];
+    }
+
     function applyLang(l) {
       lang = l;
       document.documentElement.lang = l;
@@ -227,12 +421,30 @@
         const k = el.getAttribute("data-i18n");
         if (i18n[l][k]) el.textContent = i18n[l][k];
       });
+      updateCaption();
     }
+
+    document.querySelectorAll(".shot-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".shot-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeShot = btn.getAttribute("data-shot");
+        document.getElementById("shotImg").src = shots[activeShot];
+        updateCaption();
+      });
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      navigator.clipboard.writeText("csrutil disable && csrutil authenticated-root disable");
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = i18n[lang].copiedBtn;
+      setTimeout(() => { btn.textContent = i18n[lang].copyBtn; }, 1600);
+    });
+
     document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "cs" ? "en" : "cs"));
     document.getElementById("themeBtn").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-resolved-theme");
-      const next = cur === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-resolved-theme", next);
+      document.documentElement.setAttribute("data-resolved-theme", cur === "dark" ? "light" : "dark");
     });
     applyLang(lang);
   </script>
