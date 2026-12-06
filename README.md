@@ -61,6 +61,15 @@ cd Glyph
 open build/Glyph.app
 ```
 
+## ✦ PrismUI — ConradZn Identity
+
+**Glyph** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian Bento dashboards, Tahoe Liquid Glass violet icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
+
+Part of the **PrismUI macOS Suite**:
+- **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
+- **[LenSMC](https://github.com/ConradZn/LenSMC)** — `LenSMC.kext` & Lenovo companion app with 65+ model detection and localized HUD
+- **[Glyph](https://github.com/ConradZn/Glyph)** — Native macOS icon customizer (SIP-safe & full SSV System Mode)
+
 ---
 
 <p align="center">
@@ -68,5 +77,5 @@ open build/Glyph.app
 </p>
 
 <p align="center">
-  Developed by <a href="https://github.com/ConradZn">ConradZn</a>
+  Built with <strong>PrismUI</strong> (ConradZn Identity) · Developed by <a href="https://github.com/ConradZn">ConradZn</a>
 </p>
