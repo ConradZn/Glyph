@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-resolved-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Glyph — Modern macOS Icon Customizer (SIP-Safe &amp; SSV Mode)</title>
+  <meta name="description" content="Native SwiftUI macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and full SSV System & Finder icon replacement." />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=1" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=1" />
+  <meta name="theme-color" content="#07090D" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #FAFBFD;
+      --surface: rgba(255, 255, 255, 0.84);
+      --surface-solid: #FFFFFF;
+      --surface-subtle: #F3F4F8;
+      --border: rgba(14, 16, 24, 0.09);
+      --border-strong: rgba(14, 16, 24, 0.17);
+      --text: #0E1018;
+      --text-secondary: #5B5F6E;
+      --muted: #7C8091;
+      --accent-violet: #9E3CE8;
+      --accent-indigo: #6355D4;
+      --accent-lilac: #C06BFF;
+      --accent-green: #16A34A;
+      --accent: linear-gradient(120deg, #6355D4 0%, #9E3CE8 52%, #C06BFF 100%);
+      --shadow-sm: 0 2px 14px rgba(14, 16, 24, 0.05);
+      --shadow-md: 0 18px 50px rgba(14, 16, 24, 0.08);
+      --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: light dark;
+    }
+    html[data-resolved-theme="dark"] {
+      --canvas: #07090D;
+      --surface: rgba(13, 14, 19, 0.82);
+      --surface-solid: #0D0E13;
+      --surface-subtle: #14151C;
+      --border: rgba(255, 255, 255, 0.085);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F4F4F5;
+      --text-secondary: #9698A3;
+      --muted: #7A7D8A;
+      --accent-violet: #A758FF;
+      --accent-indigo: #7D2FF1;
+      --accent-lilac: #DC9BFF;
+      --accent-green: #39D98A;
+      --accent: linear-gradient(120deg, #7D2FF1 0%, #A758FF 52%, #DC9BFF 100%);
+      --shadow-sm: 0 2px 20px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-sans); background: var(--canvas); color: var(--text); line-height: 1.55; overflow-x: hidden; transition: background-color 0.25s ease, color 0.25s ease; }
+    a { color: inherit; text-decoration: none; }
+    .ambient-glow { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(620px circle at 82% 8%, rgba(167, 88, 255, 0.18), transparent 62%), radial-gradient(500px circle at 12% 72%, rgba(125, 47, 241, 0.12), transparent 65%); }
+    .header-wrap { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 16px; pointer-events: none; }
+    .header-bar { pointer-events: auto; max-width: 980px; margin: 0 auto; padding: 8px 12px 8px 16px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(28px) saturate(2.1); -webkit-backdrop-filter: blur(28px) saturate(2.1); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15.5px; letter-spacing: -0.02em; }
+    .brand-icon { width: 26px; height: 26px; display: block; border-radius: 7px; }
+    .nav-right { display: flex; align-items: center; gap: 4px; }
+    .nav-link { font-size: 13.5px; font-weight: 500; color: var(--text-secondary); padding: 7px 12px; border-radius: 9999px; transition: all 0.18s ease; }
+    .nav-link:hover { color: var(--text); background: var(--surface-subtle); }
+    .github-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); }
+    .icon-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid transparent; background: transparent; color: var(--text-secondary); cursor: pointer; padding: 6px 10px; border-radius: 9999px; font-size: 12.5px; font-weight: 600; font-family: var(--font-sans); }
+    .icon-btn:hover { color: var(--text); background: var(--surface-subtle); border-color: var(--border); }
+    main { max-width: 1000px; margin: 0 auto; padding: 124px 20px 64px; }
+    .hero { text-align: center; max-width: 760px; margin: 0 auto 60px; }
+    .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; border: 1px solid rgba(167, 88, 255, 0.32); background: rgba(167, 88, 255, 0.11); color: var(--accent-lilac); font-size: 12.5px; font-weight: 600; margin-bottom: 22px; }
+    html[data-resolved-theme="light"] .badge { color: var(--accent-violet); }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+    h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 18px; }
+    .grad-text { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-sub { font-size: clamp(16px, 2vw, 18.5px); color: var(--text-secondary); max-width: 630px; margin: 0 auto 30px; }
+    .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 9999px; background: linear-gradient(120deg, #7D2FF1 0%, #A758FF 100%); color: #FFFFFF; font-weight: 650; font-size: 15px; box-shadow: 0 10px 30px rgba(167, 88, 255, 0.34); transition: transform 0.16s ease; }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 9999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-weight: 600; font-size: 15px; }
+    .meta-note { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
+    .section { margin-bottom: 64px; }
+    .section-eyebrow { font-family: var(--font-mono); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-violet); margin-bottom: 8px; }
+    .section-title { font-size: clamp(26px, 3.6vw, 36px); letter-spacing: -0.025em; font-weight: 700; margin-bottom: 12px; }
+    .section-desc { color: var(--text-secondary); max-width: 680px; margin-bottom: 26px; font-size: 15.5px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .card { padding: 24px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-solid); box-shadow: var(--shadow-sm); }
+    .card-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(167, 88, 255, 0.14); color: var(--accent-violet); margin-bottom: 14px; font-size: 19px; }
+    .card h3 { font-size: 17px; font-weight: 650; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--text-secondary); }
+    footer { border-top: 1px solid var(--border); padding: 28px 20px 44px; color: var(--text-secondary); font-size: 13.5px; }
+    .footer-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .made-with { display: inline-flex; align-items: center; gap: 6px; }
+    .made-with a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--text); }
+    @media (max-width: 780px) { .grid-2 { grid-template-columns: 1fr; } .nav-link { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="ambient-glow"></div>
+  <div class="header-wrap">
+    <header class="header-bar">
+      <a class="brand" href="#">
+        <img class="brand-icon" src="./favicon.svg?v=1" alt="Glyph" />
+        <span>Glyph</span>
+      </a>
+      <nav class="nav-right">
+        <a class="nav-link" href="#modes" data-i18n="navModes">Dual Mode</a>
+        <a class="nav-link" href="#features" data-i18n="navFeatures">Features</a>
+        <button class="icon-btn" id="langBtn">🌐 <span id="langCode">EN</span></button>
+        <button class="icon-btn" id="themeBtn">◐</button>
+        <a class="github-pill" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        <span data-i18n="heroBadge">v1.0 · Works with SIP On &amp; Off · macOS 13–26 Tahoe</span>
+      </div>
+      <h1>
+        <span data-i18n="heroTitle1">Every macOS icon,</span><br/>
+        <span class="grad-text" data-i18n="heroTitle2">crafted your way.</span>
+      </h1>
+      <p class="hero-sub" data-i18n="heroSub">
+        A native SwiftUI icon customizer with dual-mode power: customize apps, folders, drives, and Apple Dock Launchers with full SIP enabled — or unlock SSV System Mode for direct /System/Applications &amp; Finder icon swaps.
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="https://github.com/ConradZn/Glyph/releases/latest">
+          <span>⬇</span>
+          <span data-i18n="ctaDownload">Download Glyph v1.0</span>
+        </a>
+        <a class="btn-secondary" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener" data-i18n="ctaSource">View on GitHub</a>
+      </div>
+      <div class="meta-note" data-i18n="metaNote">Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC</div>
+    </section>
+
+    <section class="section" id="modes">
+      <div class="section-eyebrow" data-i18n="modesEyebrow">Dual Mode Architecture</div>
+      <h2 class="section-title" data-i18n="modesTitle">Full power whether SIP is on or off.</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon">🛡️</div>
+          <h3 data-i18n="m1Title">Standard Mode (SIP Enabled)</h3>
+          <p data-i18n="m1Desc">Drag &amp; drop any image onto any app in /Applications, folder, or drive. Includes automatic macOS Squircle masking, 1-click backups &amp; restore, plus SIP-safe native Dock Launchers for Apple system apps (Safari, Notes, Mail, Messages).</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">⚡</div>
+          <h3 data-i18n="m2Title">SSV System Mode (SIP Disabled)</h3>
+          <p data-i18n="m2Desc">Automatically detects disabled SIP &amp; Authenticated Root to unlock 1-click SSV root mounting, direct /System/Applications icon swaps, custom Finder Dock icons (1x &amp; 2x PNG auto-generation), and automated bless snapshot creation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-eyebrow" data-i18n="featEyebrow">Built for Speed &amp; Polish</div>
+      <h2 class="section-title" data-i18n="featTitle">Designed for macOS Tahoe.</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-icon">✦</div>
+          <h3 data-i18n="f1Title">Auto macOS Squircle Builder</h3>
+          <p data-i18n="f1Desc">Drop any PNG, JPG, SVG, or ICNS and let Glyph mask it into Apple's exact 824/1024 squircle geometry with soft elevation shadow and subtle glass rim.</p>
+        </div>
+        <div class="card">
+          <div class="card-icon">🌐</div>
+          <h3 data-i18n="f2Title">6 Languages &amp; Instant Cache Flush</h3>
+          <p data-i18n="f2Desc">Localized in Czech, English, Slovak, German, Spanish, and Italian, with built-in Dock restart and managed icon restore history.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <img src="./favicon.svg?v=1" width="20" height="20" alt="Glyph" style="border-radius:5px;" />
+        <strong>Glyph</strong>
+        <span>· MIT License</span>
+      </div>
+      <div class="made-with">
+        <span>developed by</span>
+        <a href="https://github.com/ConradZn" target="_blank" rel="noopener">ConradZn</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const i18n = {
+      en: {
+        navModes: "Dual Mode", navFeatures: "Features",
+        heroBadge: "v1.0 · Works with SIP On & Off · macOS 13–26 Tahoe",
+        heroTitle1: "Every macOS icon,", heroTitle2: "crafted your way.",
+        heroSub: "A native SwiftUI icon customizer with dual-mode power: customize apps, folders, drives, and Apple Dock Launchers with full SIP enabled — or unlock SSV System Mode for direct /System/Applications & Finder icon swaps.",
+        ctaDownload: "Download Glyph v1.0", ctaSource: "View on GitHub",
+        metaNote: "Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC",
+        modesEyebrow: "Dual Mode Architecture", modesTitle: "Full power whether SIP is on or off.",
+        m1Title: "Standard Mode (SIP Enabled)", m1Desc: "Drag & drop any image onto any app in /Applications, folder, or drive. Includes automatic macOS Squircle masking, 1-click backups & restore, plus SIP-safe native Dock Launchers for Apple system apps (Safari, Notes, Mail, Messages).",
+        m2Title: "SSV System Mode (SIP Disabled)", m2Desc: "Automatically detects disabled SIP & Authenticated Root to unlock 1-click SSV root mounting, direct /System/Applications icon swaps, custom Finder Dock icons (1x & 2x PNG auto-generation), and automated bless snapshot creation.",
+        featEyebrow: "Built for Speed & Polish", featTitle: "Designed for macOS Tahoe.",
+        f1Title: "Auto macOS Squircle Builder", f1Desc: "Drop any PNG, JPG, SVG, or ICNS and let Glyph mask it into Apple's exact 824/1024 squircle geometry with soft elevation shadow and subtle glass rim.",
+        f2Title: "6 Languages & Instant Cache Flush", f2Desc: "Localized in Czech, English, Slovak, German, Spanish, and Italian, with built-in Dock restart and managed icon restore history."
+      },
+      cs: {
+        navModes: "Dva režimy", navFeatures: "Funkce",
+        heroBadge: "v1.0 · Funguje se SIPem i bez SIPu · macOS 13–26 Tahoe",
+        heroTitle1: "Každá ikona v macOS,", heroTitle2: "přesně podle tebe.",
+        heroSub: "Nativní SwiftUI aplikace pro úpravu ikon se dvěma režimy: upravuj aplikace, složky, disky i Apple Dock Launchery se zapnutým SIPem — nebo odemkni SSV System Mode pro přímou výměnu ikon v /System/Applications a Finderu.",
+        ctaDownload: "Stáhnout Glyph v1.0", ctaSource: "Zobrazit na GitHubu",
+        metaNote: "Nativní SwiftUI · Auto macOS Squircle · 6 jazyků · Nástupce MOIC",
+        modesEyebrow: "Dva režimy v jedné aplikaci", modesTitle: "Plná síla se zapnutým i vypnutým SIPem.",
+        m1Title: "Standardní režim (SIP zapnutý)", m1Desc: "Přetáhni libovolný obrázek na aplikaci v /Applications, složku nebo disk. Obsahuje automatický macOS Squircle ořez, 1-klik zálohy i obnovení a SIP-safe nativní Dock Launchery pro Apple aplikace (Safari, Poznámky, Mail, Zprávy).",
+        m2Title: "SSV Systémový režim (SIP vypnutý)", m2Desc: "Automaticky rozpozná vypnutý SIP a Authenticated Root a odemkne 1-klik připojení SSV, přímou výměnu ikon v /System/Applications, vlastní ikonu Finderu v Docku (auto 1x/2x PNG) a bezpečné uložení snapshotu (bless).",
+        featEyebrow: "Rychlé a čisté", featTitle: "Navrženo pro macOS Tahoe.",
+        f1Title: "Auto macOS Squircle Builder", f1Desc: "Přetáhni PNG, JPG, SVG nebo ICNS a Glyph ho automaticky vyřízne do přesných proporcí macOS ikony se stínem a jemným skleněným lemem.",
+        f2Title: "6 jazyků a okamžité obnovení Docku", f2Desc: "Kompletně v češtině, angličtině, slovenštině, němčině, španělštině a italštině, včetně správy záloh a restartu Docku."
+      }
+    };
+    let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+    function applyLang(l) {
+      lang = l;
+      document.documentElement.lang = l;
+      document.getElementById("langCode").textContent = l.toUpperCase();
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (i18n[l][k]) el.textContent = i18n[l][k];
+      });
+    }
+    document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "cs" ? "en" : "cs"));
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-resolved-theme");
+      const next = cur === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-resolved-theme", next);
+    });
+    applyLang(lang);
+  </script>
+</body>
+</html>
