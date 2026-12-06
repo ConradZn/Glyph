@@ -1,86 +1,68 @@
-# MOIC - macOS Icon Changer
+<p align="center">
+  <img src="assets/icon-1024.png" width="128" height="128" alt="Glyph Icon" />
+</p>
 
-A lightweight bash script to customize system application icons and the Finder Dock icon on modern macOS versions (Big Sur and later).
+<h1 align="center">Glyph</h1>
+
+<p align="center">
+  <strong>Modern macOS icon customizer — works with SIP Enabled AND full SSV System Mode.</strong><br/>
+  Apps, folders, drives, SIP-safe Apple Dock Launchers, and direct `/System/Applications` &amp; Finder icon replacement.
+</p>
+
+<p align="center">
+  <a href="https://conradzn.github.io/Glyph/">🌐 Website</a> ·
+  <a href="https://github.com/ConradZn/Glyph/releases/latest">⬇️ Download v1.0</a> ·
+  <a href="#two-modes-zero-compromises">✨ Dual Mode (SIP On &amp; Off)</a>
+</p>
 
 ---
 
-## ⚠️ Warning
+## ✨ Two Modes, Zero Compromises
 
-This script modifies the Signed System Volume (SSV). By committing these changes, you will create a new system snapshot. **Use at your own risk and always keep backups of your original icon files.**
+**Glyph** (the successor to *MOIC-macOS-Icon-Changer*) is a native SwiftUI obsidian macOS application built to customize any icon on macOS 13 through **macOS 26 Tahoe**:
+
+### 1. Standard Mode — Works with Full SIP Enabled
+- **All Apps in `/Applications` & `~/Applications`:** Search, drag & drop any PNG, ICNS, JPG, TIFF, or SVG, apply instantly, and restore original icons in one click.
+- **Auto macOS Squircle Builder:** Automatically masks any image into a clean macOS squircle icon with authentic shadow and subtle glass rim (toggleable on/off).
+- **Folders, Files & External Drives:** Customize any folder or drive icon safely with instant restore.
+- **SIP-Safe Dock Launchers for Apple System Apps:** Create lightweight native `.app` launchers in `~/Applications/Glyph Launchers/` with your custom icon for Safari, Notes, Messages, Mail, Calculator, etc. — drag them straight to your Dock without disabling SIP.
+
+### 2. SSV System Mode — Direct System & Finder Icons (SIP Disabled)
+Automatically unlocks when **SIP** and **Authenticated Root** are disabled (`csrutil disable` + `csrutil authenticated-root disable` in Recovery Mode):
+- **Live SIP & Authenticated Root Status Check** with copyable Recovery Mode instructions.
+- **1-Click SSV Root Mount** (`/tmp/glyph_mount`).
+- **Direct `/System/Applications` Icon Replacement** with automatic backups of original `.icns` files.
+- **Finder Dock Icon Replacement** (`Dock.app/Contents/Resources/finder.png` + `finder@2x.png`, auto-generated at 128×128 & 256×256 from any image).
+- **Automated Snapshot Commit & Cache Flush** (`bless --create-snapshot`, IconServices cache cleanup & Dock restart).
 
 ---
 
-## Prerequisites
+## 🌍 6 Languages Built-In
 
-To allow the script to mount the system volume for writing, you must disable **SIP** and **Authenticated Root** from Recovery Mode:
+Instant switching between **Czech (`CS`), English (`EN`), Slovak (`SK`), German (`DE`), Spanish (`ES`), and Italian (`IT`)**.
 
-1. Reboot into **Recovery Mode** (Hold `Cmd+R` on Intel or hold the `Power button` on Apple Silicon).
-2. Open **Terminal** from the Utilities menu.
-3. Run the following commands:
+---
+
+## 📦 Installation
+
+1. Download **`Glyph-v1.0.dmg`** (or `.zip`) from the [Releases page](https://github.com/ConradZn/Glyph/releases/latest).
+2. Drag **`Glyph.app`** into `/Applications` and launch it.
+
+---
+
+## 🛠️ Building from Source
+
+Requires macOS 13+ and Xcode Command Line Tools (`swift` 5.9+):
 
 ```bash
-csrutil disable
-
-```
-
-```bash
-csrutil authenticated-root disable
-
-```
-
-4. Reboot back to macOS.
-
----
-
-## Usage
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/ConradZn/MOIC-macOS-Icon-Changer.git
-
-```
-
-```bash
-cd MOIC-macOS-Icon-Changer
-
-```
-
-2. Run via Terminal:
-
-```bash
-sh ./IconChanger_ConradZn.sh
-
+git clone https://github.com/ConradZn/Glyph.git
+cd Glyph
+./build_app.sh
+open build/Glyph.app
 ```
 
 ---
 
-## How to Change the Icons (Step-by-Step)
-
-Once you run the script, the writable `/System/Applications` folder will open automatically. Follow these steps to manually swap the icons:
-
-1. **Open Second Finder Windows:**
-Keep the automatically opened `/System/Applications` window on one side of your screen. Open a second Finder window next to it with your downloaded **macOS Tahoe Icons** (.icns files).
-2. **Open App Info:**
-In the System Applications folder, right-click (or `Ctrl + Click`) the app you want to customize and select **Get Info**. A small properties window will pop up.
-3. **Drag and Drop:**
-Drag the new `.icns` file from your Tahoe Icons folder and drop it **directly onto the small app icon** located at the very top-left corner of the "Get Info" window.
-4. **Enter Password:**
-macOS will prompt you for your administrator password to confirm the change on the system volume. Type your password and hit Enter.
-
----
-
-## Features
-
-* **System Apps:** Easily open the protected `/System/Applications` folder to swap icons.
-* **Finder Icon:** Replace the hardcoded Dock Finder icon.
-* **Automated Snapshot:** Handles the `bless` command and snapshot creation to make changes persistent.
-* **Cache Cleaning:** Automatically flushes icon services and Dock caches to ensure new icons appear immediately.
-
----
-
-## Credits
-
-* **Author:** [ConradZn](https://github.com/ConradZn)
-* **Original Logic:** Based on Big Sur Icon Changer by HueZuX
-* **Featured Icons:** Includes the gorgeous **macOS Tahoe Icons** collection. You can preview and download the full icon pack directly from this [Google Drive Folder](https://drive.google.com/drive/folders/1YZvlCIGjUntSpM-6g2yrYvctOBPcvlNg?usp=share_link).
+<p align="center">
+  Developed by <a href="https://github.com/ConradZn">ConradZn</a>
+</p>
