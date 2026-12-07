@@ -1,19 +1,20 @@
 import SwiftUI
 
 enum GlyphPalette {
-    static let obsidian = Color(red: 0.0275, green: 0.0353, blue: 0.0510)
-    static let surface = Color(red: 0.0510, green: 0.0549, blue: 0.0745)
-    static let surface2 = Color(red: 0.0784, green: 0.0824, blue: 0.1098)
-    static let border = Color.white.opacity(0.085)
+    static let obsidian = Color(red: 0.0353, green: 0.0353, blue: 0.0431)   // #09090B
+    static let surface = Color(red: 0.0706, green: 0.0706, blue: 0.0784)    // #121214
+    static let surface2 = Color(red: 0.0824, green: 0.0824, blue: 0.0902)   // #151517
+    static let border = Color.white.opacity(0.09)
     static let borderBright = Color.white.opacity(0.16)
 
-    static let textPrimary = Color(red: 0.957, green: 0.957, blue: 0.961)
-    static let textSecondary = Color(red: 0.588, green: 0.596, blue: 0.639)
-    static let textMuted = Color(red: 0.420, green: 0.431, blue: 0.482)
+    static let textPrimary = Color(red: 0.961, green: 0.961, blue: 0.961)   // #F5F5F5
+    static let textSecondary = Color(red: 0.639, green: 0.639, blue: 0.639) // #A3A3A3
+    static let textMuted = Color(red: 0.443, green: 0.443, blue: 0.478)     // #71717A
 
-    static let violet = Color(red: 0.655, green: 0.345, blue: 1.000)
-    static let indigo = Color(red: 0.490, green: 0.184, blue: 0.945)
-    static let lilac = Color(red: 0.863, green: 0.650, blue: 1.000)
+    // Brushed Silver Chrome tokens
+    static let violet = Color(red: 0.831, green: 0.831, blue: 0.847)        // #D4D4D8 brushed silver
+    static let indigo = Color(red: 0.541, green: 0.541, blue: 0.584)        // #8A8A95 deep chrome
+    static let lilac = Color(red: 0.957, green: 0.957, blue: 0.961)         // #F4F4F5 specular platinum
     static let emerald = Color(red: 0.224, green: 0.851, blue: 0.541)
     static let amber = Color(red: 0.980, green: 0.729, blue: 0.278)
     static let rose = Color(red: 0.984, green: 0.400, blue: 0.545)
@@ -76,7 +77,7 @@ struct GlyphPillToggle: View {
                     .overlay(Capsule().strokeBorder(isOn ? tint.opacity(0.55) : Color.white.opacity(0.10), lineWidth: 0.8))
 
                 Circle()
-                    .fill(Color.white)
+                    .fill(isOn ? GlyphPalette.obsidian : Color.white)
                     .frame(width: 16, height: 16)
                     .shadow(color: Color.black.opacity(0.35), radius: 2, y: 1)
                     .padding(3)
