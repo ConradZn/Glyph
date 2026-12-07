@@ -141,7 +141,7 @@ open build/Glyph.app
 
 ## ✦ PrismUI — ConradZn Identity
 
-**Glyph** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (obsidian Bento dashboards, monochrome obsidian & brushed silver chrome icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
+**Glyph** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark Bento dashboards, monochrome dark & brushed silver chrome icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads
