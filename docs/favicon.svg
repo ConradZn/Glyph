@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <linearGradient id="bg" x1="64" y1="0" x2="0" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#131020" />
-      <stop offset="50%" stop-color="#0D0C14" />
-      <stop offset="100%" stop-color="#08070C" />
+      <stop offset="0%" stop-color="#1A1A1F" />
+      <stop offset="50%" stop-color="#111114" />
+      <stop offset="100%" stop-color="#09090B" />
     </linearGradient>
     <radialGradient id="mist" cx="56%" cy="40%" r="62%">
-      <stop offset="0%" stop-color="#9D8FFF" stop-opacity="0.16" />
-      <stop offset="55%" stop-color="#8573F5" stop-opacity="0.04" />
-      <stop offset="100%" stop-color="#0D0C14" stop-opacity="0" />
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.16" />
+      <stop offset="55%" stop-color="#D4D4D8" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#111114" stop-opacity="0" />
     </radialGradient>
     <linearGradient id="letterGrad" x1="15" y1="22" x2="49" y2="44" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ECE7FF" />
-      <stop offset="52%" stop-color="#C9C1FA" />
-      <stop offset="100%" stop-color="#9183FA" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="52%" stop-color="#D4D4D8" />
+      <stop offset="100%" stop-color="#8A8A95" />
     </linearGradient>
     <linearGradient id="starGrad" x1="35" y1="12" x2="51" y2="29" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F1EDFF" />
-      <stop offset="100%" stop-color="#A293FF" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#A1A1AA" />
     </linearGradient>
     <mask id="gCutout">
       <rect width="64" height="64" fill="#FFFFFF" />
@@ -30,5 +30,5 @@
     <path d="M41.6 18.7 A16.4 16.4 0 1 0 48.4 32.0 L33.2 32.0" />
   </g>
   <path d="M43.2 12.4 C43.2 18.5 45.3 20.6 51.4 20.6 C45.3 20.6 43.2 22.7 43.2 28.8 C43.2 22.7 41.1 20.6 35.0 20.6 C41.1 20.6 43.2 18.5 43.2 12.4 Z" fill="url(#starGrad)" />
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(217,210,255,0.16)" stroke-width="1.5" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" />
 </svg>

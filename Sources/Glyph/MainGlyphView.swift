@@ -150,12 +150,12 @@ struct MainGlyphView: View {
                                 .lineLimit(1)
                         }
                         .fixedSize(horizontal: true, vertical: false)
-                        .foregroundColor(isSelected ? .white : GlyphPalette.textSecondary)
+                        .foregroundColor(isSelected ? GlyphPalette.obsidian : GlyphPalette.textSecondary)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 7)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(isSelected ? AnyShapeStyle(LinearGradient(colors: [GlyphPalette.indigo, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
+                                .fill(isSelected ? AnyShapeStyle(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
                         )
                     }
                     .buttonStyle(.plain)
@@ -321,11 +321,11 @@ struct MainGlyphView: View {
                                     Text(t.applyIcon)
                                 }
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(.white)
+                                .foregroundColor(GlyphPalette.obsidian)
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
                                 .background(
-                                    LinearGradient(colors: [GlyphPalette.indigo, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                    LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
                                     in: RoundedRectangle(cornerRadius: 12, style: .continuous)
                                 )
                             }
@@ -417,10 +417,10 @@ struct MainGlyphView: View {
                             } label: {
                                 Text(t.applyIcon)
                                     .font(.system(size: 12.5, weight: .semibold))
-                                    .foregroundColor(.white)
+                                    .foregroundColor(GlyphPalette.obsidian)
                                     .padding(.horizontal, 16)
                                     .padding(.vertical, 9)
-                                    .background(LinearGradient(colors: [GlyphPalette.indigo, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
+                                    .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
                             }
                             .buttonStyle(.plain)
                             .disabled(stagedImage == nil)
@@ -526,10 +526,10 @@ struct MainGlyphView: View {
                                 Text(t.createLauncherBtn)
                             }
                             .font(.system(size: 12.5, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(GlyphPalette.obsidian)
                             .padding(.horizontal, 18)
                             .padding(.vertical, 10)
-                            .background(LinearGradient(colors: [GlyphPalette.indigo, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
+                            .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
                         }
                         .buttonStyle(.plain)
                         .disabled(selectedSystemApp == nil || stagedImage == nil || engine.isBusy)
@@ -614,10 +614,10 @@ struct MainGlyphView: View {
                                 Button { engine.mountSSVVolume() } label: {
                                     Text(t.mountSSVBtn)
                                         .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(GlyphPalette.obsidian)
                                         .padding(.horizontal, 16)
                                         .padding(.vertical, 9)
-                                        .background(GlyphPalette.indigo, in: RoundedRectangle(cornerRadius: 11))
+                                        .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
                                 }
                                 .buttonStyle(.plain)
 
@@ -704,17 +704,17 @@ struct MainGlyphView: View {
                                 HStack {
                                     Text(lang.shortCode)
                                         .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                        .foregroundColor(sel ? .white : GlyphPalette.lilac)
+                                        .foregroundColor(sel ? GlyphPalette.obsidian : GlyphPalette.lilac)
                                     Text(lang.displayName)
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(sel ? .white : GlyphPalette.textPrimary)
+                                        .foregroundColor(sel ? GlyphPalette.obsidian : GlyphPalette.textPrimary)
                                     Spacer()
                                 }
                                 .padding(.horizontal, 12)
                                 .padding(.vertical, 9)
                                 .background(
                                     RoundedRectangle(cornerRadius: 11)
-                                        .fill(sel ? AnyShapeStyle(LinearGradient(colors: [GlyphPalette.indigo, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(GlyphPalette.surface2))
+                                        .fill(sel ? AnyShapeStyle(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(GlyphPalette.surface2))
                                 )
                             }
                             .buttonStyle(.plain)
