@@ -2,7 +2,9 @@ import AppKit
 import SwiftUI
 import CoreGraphics
 
-/// Renders the PrismUI monochrome obsidian + brushed silver "G" + cutout star logo for Glyph.
+/// Renders the 3D macOS dark-graphite & machined-chrome original Split-Facet Prism Star icon for Glyph:
+/// An original architectural 3D split-blade star with a carved diagonal seam and floating core prism
+/// — completely distinct from generic 4-point Gemini sparkles, crafted in Reference 1's 3D chrome style.
 enum GlyphIcon {
     private static func mapPoint(_ x: CGFloat, _ y: CGFloat, in rect: CGRect) -> CGPoint {
         let sx = rect.width / 64.0
@@ -10,47 +12,74 @@ enum GlyphIcon {
         return CGPoint(x: rect.minX + x * sx, y: rect.minY + (64.0 - y) * sy)
     }
 
-    /// Sculpted modern centered "G" with open upper-right bay embracing the star.
-    private static func strokeSculptedG(in ctx: CGContext, rect: CGRect) {
-        let center = mapPoint(32.0, 32.0, in: rect)
-        let r = rect.width * (16.4 / 64.0)
-        let sw = rect.width * (6.7 / 64.0)
-
-        ctx.setLineWidth(sw)
-        ctx.setLineCap(.round)
-        ctx.setLineJoin(.round)
-
-        // CoreGraphics angles are y-up: 0 = right, +pi/2 = top, pi = left, -pi/2 = bottom.
-        // Arc runs counter-clockwise from 52° (upper right) over top, left, bottom, up to 0° (mid right)
-        let arc = CGMutablePath()
-        arc.addArc(
-            center: center,
-            radius: r,
-            startAngle: CGFloat(54.0 * .pi / 180.0),
-            endAngle: CGFloat(0.0),
-            clockwise: false
-        )
-        // Clean inward horizontal crossbar at center-right
-        arc.addLine(to: mapPoint(33.2, 32.0, in: rect))
-        ctx.addPath(arc)
-        ctx.strokePath()
-    }
-
-    static func makeStarPath(cx: CGFloat, cy: CGFloat, r: CGFloat, in rect: CGRect) -> CGPath {
+    private static func roundedPolyPath(_ pts: [(CGFloat, CGFloat)], radius: CGFloat, in rect: CGRect) -> CGPath {
+        let mapped = pts.map { mapPoint($0.0, $0.1, in: rect) }
+        let r = radius * (rect.width / 64.0)
         let p = CGMutablePath()
-        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { mapPoint(x, y, in: rect) }
-        let k = r * 0.255
-
-        p.move(to: pt(cx, cy - r))
-        p.addCurve(to: pt(cx + r, cy), control1: pt(cx, cy - k), control2: pt(cx + k, cy))
-        p.addCurve(to: pt(cx, cy + r), control1: pt(cx + k, cy), control2: pt(cx, cy + k))
-        p.addCurve(to: pt(cx - r, cy), control1: pt(cx, cy + k), control2: pt(cx - k, cy))
-        p.addCurve(to: pt(cx, cy - r), control1: pt(cx - k, cy), control2: pt(cx, cy - k))
+        let n = mapped.count
+        guard n >= 3 else { return p }
+        for i in 0..<n {
+            let prev = mapped[(i - 1 + n) % n]
+            let curr = mapped[i]
+            let next = mapped[(i + 1) % n]
+            let v1 = CGPoint(x: prev.x - curr.x, y: prev.y - curr.y)
+            let v2 = CGPoint(x: next.x - curr.x, y: next.y - curr.y)
+            let len1 = hypot(v1.x, v1.y)
+            let len2 = hypot(v2.x, v2.y)
+            let cr = min(r, len1 * 0.35, len2 * 0.35)
+            let start = CGPoint(x: curr.x + v1.x / len1 * cr, y: curr.y + v1.y / len1 * cr)
+            let end = CGPoint(x: curr.x + v2.x / len2 * cr, y: curr.y + v2.y / len2 * cr)
+            if i == 0 {
+                p.move(to: start)
+            } else {
+                p.addLine(to: start)
+            }
+            p.addQuadCurve(to: end, control: curr)
+        }
         p.closeSubpath()
         return p
     }
 
-    /// Full-color PrismUI obsidian squircle icon with brushed silver sculpted "G" + star nestled in upper-right bay.
+    /// Renders a single machined 3D chrome facet blade (bevel + extrusion + contact shadow).
+    private static func draw3DFacet(_ path: CGPath, in ctx: CGContext, tileRect: CGRect, cs: CGColorSpace, gradStart: CGPoint, gradEnd: CGPoint, colors: [CGColor]) {
+        let s = tileRect.width / 64.0
+
+        // Contact drop shadow
+        ctx.saveGState()
+        ctx.setShadow(
+            offset: CGSize(width: 0.5 * s, height: -3.0 * s),
+            blur: 5.2 * s,
+            color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.72])!
+        )
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.08, 0.08, 0.09, 1.0])!)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        // 3D metallic thickness extrusion
+        ctx.saveGState()
+        ctx.translateBy(x: 0.40 * s, y: -1.25 * s)
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(colorSpace: cs, components: [0.27, 0.27, 0.30, 1.0])!)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        // Brushed chrome face
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        let grad = CGGradient(colorsSpace: cs, colors: colors as CFArray, locations: [0.0, 0.45, 1.0])!
+        ctx.drawLinearGradient(grad, start: gradStart, end: gradEnd, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+
+        // Crisp machined specular rim
+        ctx.addPath(path)
+        ctx.setLineWidth(1.25 * s)
+        ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.52])!)
+        ctx.strokePath()
+        ctx.restoreGState()
+    }
+
+    /// Full-color 3D macOS dark-graphite squircle with custom architectural Split-Facet Prism Star for Glyph.
     static func fullColorNSImage(size: CGFloat, padded: Bool = false) -> NSImage {
         let nsSize = NSSize(width: size, height: size)
         return NSImage(size: nsSize, flipped: false) { rect in
@@ -67,12 +96,12 @@ enum GlyphIcon {
             if padded {
                 ctx.saveGState()
                 ctx.setShadow(
-                    offset: CGSize(width: 0, height: -rect.width * 0.018),
-                    blur: rect.width * 0.036,
-                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.62])!
+                    offset: CGSize(width: 0, height: -rect.width * 0.020),
+                    blur: rect.width * 0.038,
+                    color: CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.58])!
                 )
                 ctx.addPath(bgPath)
-                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!)
+                ctx.setFillColor(CGColor(colorSpace: cs, components: [0.11, 0.11, 0.12, 1.0])!)
                 ctx.fillPath()
                 ctx.restoreGState()
             }
@@ -81,94 +110,121 @@ enum GlyphIcon {
             ctx.addPath(bgPath)
             ctx.clip()
 
-            // Applio monochrome obsidian background (#09090B -> #111114 -> #1A1A1F)
-            let bgColors = [
-                CGColor(colorSpace: cs, components: [0.102, 0.102, 0.122, 1.0])!, // #1A1A1F top-right subtle lift
-                CGColor(colorSpace: cs, components: [0.067, 0.067, 0.078, 1.0])!, // #111114 mid
-                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 1.0])!  // #09090B bottom-left deep obsidian
+            // Authentic macOS Dark Mode icon graphite grey (#2E2E31 -> #202022 -> #141416)
+            let bgCols = [
+                CGColor(colorSpace: cs, components: [0.180, 0.180, 0.192, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.125, 0.125, 0.133, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.078, 0.078, 0.086, 1.0])!
             ] as CFArray
-            let bgGrad = CGGradient(colorsSpace: cs, colors: bgColors, locations: [0.0, 0.50, 1.0])!
+            let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.52, 1.0])!
             ctx.drawLinearGradient(
                 bgGrad,
-                start: CGPoint(x: tileRect.maxX, y: tileRect.maxY),
-                end: CGPoint(x: tileRect.minX, y: tileRect.minY),
+                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
 
-            // Delicate ambient cool-silver sheen behind the letter
-            let mistCenter = mapPoint(36.0, 26.0, in: tileRect)
-            let mistColors = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.11])!,
-                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 0.04])!,
-                CGColor(colorSpace: cs, components: [0.035, 0.035, 0.043, 0.00])!
+            // Soft overhead satin sheen
+            let sheenCenter = CGPoint(x: tileRect.midX, y: tileRect.maxY - tileRect.height * 0.12)
+            let sheenCols = [
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.08])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.02])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.00])!
             ] as CFArray
-            let mist = CGGradient(colorsSpace: cs, colors: mistColors, locations: [0.0, 0.52, 1.0])!
+            let sheen = CGGradient(colorsSpace: cs, colors: sheenCols, locations: [0.0, 0.45, 1.0])!
             ctx.drawRadialGradient(
-                mist,
-                startCenter: mistCenter,
-                startRadius: 0,
-                endCenter: mistCenter,
-                endRadius: tileRect.width * 0.62,
+                sheen,
+                startCenter: sheenCenter, startRadius: 0,
+                endCenter: sheenCenter, endRadius: tileRect.width * 0.65,
                 options: [.drawsAfterEndLocation]
             )
 
-            // Centered sculpted "G" filled with brushed silver chrome gradient (#FFFFFF -> #D4D4D8 -> #8A8A95) + star cutout
-            ctx.saveGState()
-            ctx.setShadow(
-                offset: CGSize(width: 0, height: -tileRect.height * 0.014),
-                blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.22])!
-            )
+            // Custom Original Split-Facet Architectural Star (4 precision-separated 3D chevron blades around a floating center prism):
+            // Clean, sculptural, bespoke — zero resemblance to a generic Gemini sparkle!
+            // 1. Top North-East Crown Wing
+            let topBlade = roundedPolyPath([
+                (32.0, 10.2), // sharp north spire
+                (38.6, 23.2), // right shoulder
+                (32.0, 26.8), // inner notch pointing to floating core
+                (25.4, 23.2)  // left shoulder
+            ], radius: 1.2, in: tileRect)
+
+            // 2. Right East Wing
+            let rightBlade = roundedPolyPath([
+                (53.8, 32.0), // sharp east spire
+                (40.8, 38.6), // bottom shoulder
+                (37.2, 32.0), // inner notch
+                (40.8, 25.4)  // top shoulder
+            ], radius: 1.2, in: tileRect)
+
+            // 3. Bottom South Wing
+            let bottomBlade = roundedPolyPath([
+                (32.0, 53.8), // sharp south spire
+                (25.4, 40.8), // left shoulder
+                (32.0, 37.2), // inner notch
+                (38.6, 40.8)  // right shoulder
+            ], radius: 1.2, in: tileRect)
+
+            // 4. Left West Wing
+            let leftBlade = roundedPolyPath([
+                (10.2, 32.0), // sharp west spire
+                (23.2, 25.4), // top shoulder
+                (26.8, 32.0), // inner notch
+                (23.2, 38.6)  // bottom shoulder
+            ], radius: 1.2, in: tileRect)
+
+            // 5. Floating Center Precision Core Diamond (rotated square prism catching peak white specular)
+            let corePrism = roundedPolyPath([
+                (32.0, 28.4),
+                (35.6, 32.0),
+                (32.0, 35.6),
+                (28.4, 32.0)
+            ], radius: 0.7, in: tileRect)
+
+            // Distinct directional metallic lighting per blade (Reference 1 machined 3D aluminum look)
+            let brightFacet = [
+                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.890, 0.895, 0.915, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.640, 0.645, 0.680, 1.0])!
+            ]
+            let midFacet = [
+                CGColor(colorSpace: cs, components: [0.960, 0.964, 0.980, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.770, 0.776, 0.805, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.490, 0.498, 0.538, 1.0])!
+            ]
+            let deepFacet = [
+                CGColor(colorSpace: cs, components: [0.880, 0.886, 0.910, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.660, 0.668, 0.705, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.390, 0.398, 0.438, 1.0])!
+            ]
+
+            draw3DFacet(bottomBlade, in: ctx, tileRect: tileRect, cs: cs, gradStart: mapPoint(38, 38, in: tileRect), gradEnd: mapPoint(26, 54, in: tileRect), colors: deepFacet)
+            draw3DFacet(leftBlade,   in: ctx, tileRect: tileRect, cs: cs, gradStart: mapPoint(24, 25, in: tileRect), gradEnd: mapPoint(10, 38, in: tileRect), colors: midFacet)
+            draw3DFacet(rightBlade,  in: ctx, tileRect: tileRect, cs: cs, gradStart: mapPoint(40, 25, in: tileRect), gradEnd: mapPoint(54, 38, in: tileRect), colors: midFacet)
+            draw3DFacet(topBlade,    in: ctx, tileRect: tileRect, cs: cs, gradStart: mapPoint(35, 10, in: tileRect), gradEnd: mapPoint(26, 27, in: tileRect), colors: brightFacet)
+            draw3DFacet(corePrism,   in: ctx, tileRect: tileRect, cs: cs, gradStart: mapPoint(32, 28, in: tileRect), gradEnd: mapPoint(32, 36, in: tileRect), colors: brightFacet)
+
+            // Subtle macOS glass squircle bevel rim
+            let rimW = max(1.0, tileRect.width * (1.25 / 64.0))
             ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 1.0])!)
-            strokeSculptedG(in: ctx, rect: tileRect)
-            ctx.setBlendMode(.clear)
-            ctx.addPath(makeStarPath(cx: 43.2, cy: 20.6, r: 10.6, in: tileRect))
-            ctx.fillPath()
+            ctx.addPath(bgPath)
+            ctx.setLineWidth(rimW * 2.0)
+            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
+            ctx.strokePath()
             ctx.setBlendMode(.sourceIn)
-            let letterCols = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF highlight
-                CGColor(colorSpace: cs, components: [0.831, 0.831, 0.847, 1.0])!, // #D4D4D8 brushed silver
-                CGColor(colorSpace: cs, components: [0.541, 0.541, 0.584, 1.0])!  // #8A8A95 deep chrome
+            let rimCols = [
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.24])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.07])!,
+                CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.04])!
             ] as CFArray
-            let letterGrad = CGGradient(colorsSpace: cs, colors: letterCols, locations: [0.0, 0.52, 1.0])!
+            let rimGrad = CGGradient(colorsSpace: cs, colors: rimCols, locations: [0.0, 0.45, 1.0])!
             ctx.drawLinearGradient(
-                letterGrad,
-                start: mapPoint(15, 20, in: tileRect),
-                end: mapPoint(49, 46, in: tileRect),
+                rimGrad,
+                start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                end: CGPoint(x: tileRect.midX, y: tileRect.minY),
                 options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
             )
             ctx.endTransparencyLayer()
-            ctx.restoreGState()
-
-            // Luminous 4-point platinum silver star seated in the upper-right bay of the G
-            let starPath = makeStarPath(cx: 43.2, cy: 20.6, r: 8.2, in: tileRect)
-            ctx.saveGState()
-            ctx.setShadow(
-                offset: .zero,
-                blur: tileRect.width * 0.055,
-                color: CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 0.48])!
-            )
-            ctx.addPath(starPath)
-            ctx.clip()
-            let starCols = [
-                CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!, // #FFFFFF
-                CGColor(colorSpace: cs, components: [0.631, 0.631, 0.667, 1.0])!  // #A1A1AA
-            ] as CFArray
-            let starGrad = CGGradient(colorsSpace: cs, colors: starCols, locations: [0.0, 1.0])!
-            ctx.drawLinearGradient(
-                starGrad,
-                start: mapPoint(35, 12, in: tileRect),
-                end: mapPoint(51, 29, in: tileRect),
-                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
-            )
-            ctx.restoreGState()
-
-            // Subtle obsidian glass edge rim
-            ctx.addPath(bgPath)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1.00, 1.00, 1.00, 0.16])!)
-            ctx.setLineWidth(max(1.0, tileRect.width * (1.5 / 64.0)))
-            ctx.strokePath()
 
             ctx.restoreGState()
             return true
