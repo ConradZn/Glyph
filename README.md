@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png" width="128" height="128" alt="Glyph Icon" />
+  <img src="assets/icon-1024.png?v=3d2" width="128" height="128" alt="Glyph Icon" />
 </p>
 
 <h1 align="center">Glyph</h1>
@@ -30,7 +30,7 @@
 ## 📸 Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/apps.png" width="880" alt="Glyph — Apps & Auto macOS Squircle Editor" />
+  <img src="docs/screenshots/apps.png?v=3d2" width="880" alt="Glyph — Apps & Auto macOS Squircle Editor" />
   <br/>
   <sub><strong>Apps Tab</strong> — Live search across <code>/Applications</code> &amp; <code>~/Applications</code>, drag-and-drop dropzone, Auto macOS Squircle Builder, and 1-click Restore Original.</sub>
 </p>
@@ -38,11 +38,11 @@
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/folders.png" width="100%" alt="Glyph — Folders, Drives & SIP-Safe Apple Dock Launchers" /><br/>
+      <img src="docs/screenshots/folders.png?v=3d2" width="100%" alt="Glyph — Folders, Drives & SIP-Safe Apple Dock Launchers" /><br/>
       <sub><strong>Folders &amp; Dock Launchers (SIP-Safe)</strong> — Customize any folder or drive and build native Dock launchers for Apple system apps without disabling SIP.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/ssv.png" width="100%" alt="Glyph — SSV System Mode & SIP Status Check" /><br/>
+      <img src="docs/screenshots/ssv.png?v=3d2" width="100%" alt="Glyph — SSV System Mode & SIP Status Check" /><br/>
       <sub><strong>System SSV Mode</strong> — Live SIP &amp; Authenticated Root detection, copyable Recovery commands, 1-click SSV mount, and direct <code>/System/Applications</code> &amp; Finder swaps.</sub>
     </td>
   </tr>
@@ -141,7 +141,7 @@ open build/Glyph.app
 
 ## ✦ PrismUI — ConradZn Identity
 
-**Glyph** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark Bento dashboards, monochrome dark & brushed silver chrome icons with the `✦` mark, floating pill navigation, and zero-dependency SwiftUI).
+**Glyph** is crafted with **PrismUI** — ConradZn's signature visual identity for native macOS utilities (minimalist dark Bento dashboards, bespoke 3D macOS graphite & brushed chrome icons, floating pill navigation, and zero-dependency SwiftUI).
 
 Part of the **PrismUI macOS Suite**:
 - **[Aera](https://github.com/ConradZn/Aera)** — Zero-delay double-tap-to-drag for macOS & OpenCore touchpads

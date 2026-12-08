@@ -31,8 +31,13 @@ enum GlyphTab: String, CaseIterable, Identifiable {
 
 struct MainGlyphView: View {
     @ObservedObject var engine: GlyphIconEngine
-    @State private var selectedTab: GlyphTab = .apps
+    @State private var selectedTab: GlyphTab
     @State private var searchText: String = ""
+
+    init(engine: GlyphIconEngine, initialTab: GlyphTab = .apps) {
+        self.engine = engine
+        _selectedTab = State(initialValue: initialTab)
+    }
     @State private var selectedApp: InstalledAppItem?
     @State private var selectedSystemApp: InstalledAppItem?
     @State private var stagedImage: NSImage?
