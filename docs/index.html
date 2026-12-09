@@ -13,45 +13,26 @@
   <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --canvas: #FAFBFD;
-      --surface: rgba(255, 255, 255, 0.84);
-      --surface-solid: #FFFFFF;
-      --surface-subtle: #F3F4F8;
-      --border: rgba(14, 16, 24, 0.09);
-      --border-strong: rgba(14, 16, 24, 0.17);
-      --text: #0E1018;
-      --text-secondary: #5B5F6E;
-      --muted: #7C8091;
-      --accent-violet: #D4D4D8;
-      --accent-indigo: #8A8A95;
-      --accent-lilac: #E4E4E7;
-      --accent-green: #16A34A;
-      --accent-amber: #D97706;
-      --accent: linear-gradient(120deg, #8A8A95 0%, #D4D4D8 52%, #E4E4E7 100%);
-      --shadow-sm: 0 2px 14px rgba(14, 16, 24, 0.05);
-      --shadow-md: 0 18px 50px rgba(14, 16, 24, 0.09);
-      --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
-      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      color-scheme: light dark;
-    }
-    html[data-resolved-theme="dark"] {
       --canvas: #09090B;
-      --surface: rgba(13, 14, 19, 0.82);
+      --surface: rgba(18, 18, 20, 0.90);
       --surface-solid: #121214;
       --surface-subtle: #151517;
-      --border: rgba(255, 255, 255, 0.085);
+      --border: rgba(255, 255, 255, 0.09);
       --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #F4F4F5;
-      --text-secondary: #9698A3;
-      --muted: #7A7D8A;
+      --text: #F5F5F5;
+      --text-secondary: #A3A3A3;
+      --muted: #71717A;
       --accent-violet: #D4D4D8;
-      --accent-indigo: #A1A1AA;
+      --accent-indigo: #8A8A95;
       --accent-lilac: #F4F4F5;
       --accent-green: #39D98A;
       --accent-amber: #FABA47;
-      --accent: linear-gradient(120deg, #A1A1AA 0%, #D4D4D8 52%, #F4F4F5 100%);
+      --accent: linear-gradient(120deg, #FFFFFF 0%, #D4D4D8 52%, #8A8A95 100%);
       --shadow-sm: 0 2px 20px rgba(0, 0, 0, 0.45);
       --shadow-md: 0 24px 64px rgba(0, 0, 0, 0.65);
+      --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      color-scheme: dark;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
@@ -72,7 +53,6 @@
     main { max-width: 1020px; margin: 0 auto; padding: 124px 20px 64px; }
     .hero { text-align: center; max-width: 780px; margin: 0 auto 48px; }
     .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 9999px; border: 1px solid rgba(212, 212, 216, 0.32); background: rgba(212, 212, 216, 0.11); color: var(--accent-lilac); font-size: 12.5px; font-weight: 600; margin-bottom: 22px; }
-    html[data-resolved-theme="light"] .badge { color: var(--accent-violet); }
     .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
     h1 { font-size: clamp(38px, 6vw, 62px); line-height: 1.06; letter-spacing: -0.035em; font-weight: 700; margin-bottom: 18px; }
     .grad-text { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -118,7 +98,6 @@
 
     /* Code Block */
     .code-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-subtle); font-family: var(--font-mono); font-size: 13px; color: var(--accent-lilac); margin-top: 14px; overflow-x: auto; }
-    html[data-resolved-theme="light"] .code-box { color: var(--accent-indigo); }
     .copy-btn { flex-shrink: 0; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-family: var(--font-sans); font-size: 12.5px; font-weight: 600; padding: 7px 14px; border-radius: 9999px; cursor: pointer; }
     .copy-btn:hover { border-color: var(--accent-violet); color: var(--accent-violet); }
 
@@ -136,24 +115,6 @@
   
     /* === PrismUI Monochrome Dark + Brushed Silver Chrome Override === */
     :root {
-      --canvas: #FAFAFB;
-      --surface: rgba(255, 255, 255, 0.88);
-      --surface-solid: #FFFFFF;
-      --surface-subtle: #F4F4F5;
-      --border: rgba(9, 9, 11, 0.09);
-      --border-strong: rgba(9, 9, 11, 0.18);
-      --text: #09090B;
-      --text-secondary: #52525B;
-      --muted: #71717A;
-      --snow-color: rgba(113, 113, 122, 0.34);
-      --accent-violet: #27272A;
-      --accent-indigo: #52525B;
-      --accent-lilac: #18181B;
-      --accent: linear-gradient(120deg, #18181B 0%, #52525B 55%, #18181B 100%);
-      --btn-bg: #09090B;
-      --btn-text: #FFFFFF;
-    }
-    html[data-resolved-theme="dark"] {
       --canvas: #09090B;
       --surface: rgba(18, 18, 20, 0.90);
       --surface-solid: #121214;
@@ -207,7 +168,6 @@
         <a class="nav-link" href="#features" data-i18n="navFeatures">Features</a>
         <a class="nav-link" href="#install" data-i18n="navInstall">Install</a>
         <button class="icon-btn" id="langBtn">🌐 <span id="langCode">EN</span></button>
-        <button class="icon-btn" id="themeBtn">◐</button>
         <a class="github-pill" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </header>
@@ -500,10 +460,6 @@
     });
 
     document.getElementById("langBtn").addEventListener("click", () => applyLang(lang === "cs" ? "en" : "cs"));
-    document.getElementById("themeBtn").addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-resolved-theme");
-      document.documentElement.setAttribute("data-resolved-theme", cur === "dark" ? "light" : "dark");
-    });
     applyLang(lang);
   </script>
 </body>
