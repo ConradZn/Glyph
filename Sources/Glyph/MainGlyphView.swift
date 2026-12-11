@@ -58,10 +58,26 @@ struct MainGlyphView: View {
             GlyphPalette.obsidian.ignoresSafeArea()
 
             RadialGradient(
-                colors: [GlyphPalette.violet.opacity(0.16), GlyphPalette.indigo.opacity(0.05), Color.clear],
-                center: .topTrailing,
-                startRadius: 20,
-                endRadius: 480
+                colors: [GlyphPalette.prismCyan.opacity(0.095), Color.clear],
+                center: .bottomLeading,
+                startRadius: 10,
+                endRadius: 520
+            )
+            .ignoresSafeArea()
+
+            RadialGradient(
+                colors: [GlyphPalette.prismMist.opacity(0.045), Color.clear],
+                center: .bottom,
+                startRadius: 8,
+                endRadius: 380
+            )
+            .ignoresSafeArea()
+
+            RadialGradient(
+                colors: [GlyphPalette.prismPeach.opacity(0.095), Color.clear],
+                center: .bottomTrailing,
+                startRadius: 10,
+                endRadius: 520
             )
             .ignoresSafeArea()
 

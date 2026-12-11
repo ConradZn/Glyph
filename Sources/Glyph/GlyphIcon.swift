@@ -139,6 +139,48 @@ enum GlyphIcon {
                 options: [.drawsAfterEndLocation]
             )
 
+            // Subtle PrismUI V3 bottom atmospheric gradient wash (wallpaper ice-blue -> mist -> warm amber, weak & refined)
+            let leftGlowCenter = CGPoint(x: tileRect.minX + tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
+            let leftGlowCols = [
+                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.28])!,
+                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.10])!,
+                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!
+            ] as CFArray
+            let leftGlow = CGGradient(colorsSpace: cs, colors: leftGlowCols, locations: [0.0, 0.48, 1.0])!
+            ctx.drawRadialGradient(
+                leftGlow,
+                startCenter: leftGlowCenter, startRadius: 0,
+                endCenter: leftGlowCenter, endRadius: tileRect.width * 0.56,
+                options: [.drawsAfterEndLocation]
+            )
+
+            let midGlowCenter = CGPoint(x: tileRect.midX, y: tileRect.minY - tileRect.height * 0.04)
+            let midGlowCols = [
+                CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.13])!,
+                CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.00])!
+            ] as CFArray
+            let midGlow = CGGradient(colorsSpace: cs, colors: midGlowCols, locations: [0.0, 1.0])!
+            ctx.drawRadialGradient(
+                midGlow,
+                startCenter: midGlowCenter, startRadius: 0,
+                endCenter: midGlowCenter, endRadius: tileRect.width * 0.40,
+                options: [.drawsAfterEndLocation]
+            )
+
+            let rightGlowCenter = CGPoint(x: tileRect.maxX - tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
+            let rightGlowCols = [
+                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.28])!,
+                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.10])!,
+                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!
+            ] as CFArray
+            let rightGlow = CGGradient(colorsSpace: cs, colors: rightGlowCols, locations: [0.0, 0.48, 1.0])!
+            ctx.drawRadialGradient(
+                rightGlow,
+                startCenter: rightGlowCenter, startRadius: 0,
+                endCenter: rightGlowCenter, endRadius: tileRect.width * 0.56,
+                options: [.drawsAfterEndLocation]
+            )
+
             // Custom Original Split-Facet Architectural Star (4 precision-separated 3D chevron blades around a floating center prism):
             // Clean, sculptural, bespoke — zero resemblance to a generic Gemini sparkle!
             // 1. Top North-East Crown Wing
@@ -236,7 +278,7 @@ struct GlyphIconView: View {
     let size: CGFloat
 
     var body: some View {
-        Image(nsImage: GlyphIcon.fullColorNSImage(size: size, padded: false))
+        Image(nsImage: GlyphIcon.fullColorNSImage(size: max(size * 2, 64), padded: false))
             .resizable()
             .interpolation(.high)
             .frame(width: size, height: size)
