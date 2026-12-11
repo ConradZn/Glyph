@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Glyph — Modern macOS Icon Customizer (SIP-Safe &amp; SSV Mode)</title>
-  <meta name="description" content="Native SwiftUI macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and full SSV System & Finder icon replacement. Built with PrismUI by ConradZn." />
+  <title>Glyph — macOS Icon Customizer</title>
+  <meta name="description" content="Native macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and SSV System & Finder icon replacement." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d2" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d2" />
   <meta name="theme-color" content="#09090B" />
@@ -39,7 +39,7 @@
     body { font-family: var(--font-sans); background: var(--canvas); color: var(--text); line-height: 1.55; overflow-x: hidden; transition: background-color 0.25s ease, color 0.25s ease; }
     a { color: inherit; text-decoration: none; }
     code { font-family: var(--font-mono); font-size: 0.9em; padding: 2px 6px; border-radius: 6px; background: var(--surface-subtle); border: 1px solid var(--border); }
-    .ambient-glow { position: fixed; inset: 0; pointer-events: none; z-index: -1; background: radial-gradient(620px circle at 82% 8%, rgba(212, 212, 216, 0.18), transparent 62%), radial-gradient(500px circle at 12% 72%, rgba(212, 212, 216, 0.12), transparent 65%); }
+    .ambient-glow { display: none; }
     .header-wrap { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; padding: 0 16px; pointer-events: none; }
     .header-bar { pointer-events: auto; max-width: 980px; margin: 0 auto; padding: 8px 12px 8px 16px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface); backdrop-filter: blur(28px) saturate(2.1); -webkit-backdrop-filter: blur(28px) saturate(2.1); box-shadow: var(--shadow-sm); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 650; font-size: 15.5px; letter-spacing: -0.02em; }
@@ -58,8 +58,8 @@
     .grad-text { background: var(--accent); -webkit-background-clip: text; background-clip: text; color: transparent; }
     .hero-sub { font-size: clamp(16px, 2vw, 18.5px); color: var(--text-secondary); max-width: 650px; margin: 0 auto 30px; }
     .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 16px; }
-    .btn-primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 9999px; background: linear-gradient(120deg, #A1A1AA 0%, #D4D4D8 100%); color: #FFFFFF; font-weight: 650; font-size: 15px; box-shadow: 0 10px 30px rgba(212, 212, 216, 0.34); transition: transform 0.16s ease, box-shadow 0.16s ease; }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(212, 212, 216, 0.44); }
+    .btn-primary { display: inline-flex; align-items: center; gap: 9px; padding: 13px 24px; border-radius: 10px; background: #F5F5F5; color: #09090B; font-weight: 600; font-size: 15px; transition: opacity 0.16s ease, transform 0.16s ease; }
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.92; }
     .btn-secondary { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 9999px; border: 1px solid var(--border-strong); background: var(--surface-solid); color: var(--text); font-weight: 600; font-size: 15px; transition: border-color 0.16s ease; }
     .btn-secondary:hover { border-color: var(--accent-violet); }
     .meta-note { font-size: 12.5px; color: var(--muted); font-family: var(--font-mono); }
@@ -69,8 +69,8 @@
     .shot-tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
     .shot-tab { display: inline-flex; align-items: center; gap: 7px; padding: 9px 18px; border-radius: 9999px; border: 1px solid var(--border); background: var(--surface-solid); color: var(--text-secondary); font-family: var(--font-sans); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.18s ease; }
     .shot-tab:hover { color: var(--text); border-color: var(--border-strong); }
-    .shot-tab.active { background: linear-gradient(120deg, #A1A1AA 0%, #D4D4D8 100%); color: #FFFFFF; border-color: transparent; box-shadow: 0 8px 24px rgba(212, 212, 216, 0.30); }
-    .shot-frame { border-radius: 24px; border: 1px solid var(--border); background: radial-gradient(500px circle at 50% 0%, rgba(212, 212, 216, 0.10), transparent 70%), var(--surface-solid); padding: 18px; box-shadow: var(--shadow-md); text-align: center; }
+    .shot-tab.active { background: #F5F5F5; color: #09090B; border-color: transparent; }
+    .shot-frame { border-radius: 16px; border: 1px solid var(--border); background: var(--surface-solid); padding: 16px; text-align: center; }
     .shot-frame img { width: 100%; max-width: 940px; height: auto; display: block; margin: 0 auto; border-radius: 14px; }
     .shot-caption { margin-top: 12px; font-size: 13.5px; color: var(--text-secondary); }
 
@@ -113,7 +113,7 @@
     .made-with a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--text); }
     @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .nav-link { display: none; } }
   
-    /* === PrismUI Monochrome Dark + Brushed Silver Chrome Override === */
+    /* === Monochrome Dark + Brushed Silver === */
     :root {
       --canvas: #09090B;
       --surface: rgba(18, 18, 20, 0.90);
@@ -124,7 +124,6 @@
       --text: #F5F5F5;
       --text-secondary: #A3A3A3;
       --muted: #71717A;
-      --snow-color: rgba(228, 228, 231, 0.48);
       --accent-violet: #D4D4D8;
       --accent-indigo: #8A8A95;
       --accent-lilac: #F4F4F5;
@@ -193,7 +192,7 @@
         </a>
         <a class="btn-secondary" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener" data-i18n="ctaSource">View on GitHub</a>
       </div>
-      <div class="meta-note" data-i18n="metaNote">PrismUI · Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC</div>
+      <div class="meta-note" data-i18n="metaNote">SwiftUI · Auto Squircle Builder · 6 Languages · Successor to MOIC</div>
     </section>
 
     <section class="showcase" id="preview">
@@ -258,38 +257,38 @@
     </section>
 
     <section class="section" id="features">
-      <div class="section-eyebrow" data-i18n="featEyebrow">Built with PrismUI</div>
-      <h2 class="section-title" data-i18n="featTitle">Crafted for speed, safety &amp; macOS Tahoe.</h2>
+      <div class="section-eyebrow" data-i18n="featEyebrow">Features</div>
+      <h2 class="section-title" data-i18n="featTitle">Fast, safe, and ready for macOS Tahoe.</h2>
       <div class="grid-3">
         <div class="card">
           <div class="card-icon">✦</div>
-          <h3 data-i18n="f1Title">Auto macOS Squircle Builder</h3>
-          <p data-i18n="f1Desc">Drop any PNG, JPG, TIFF, SVG, or ICNS and let Glyph frame it into Apple's exact 824/1024 HIG squircle with soft elevation shadow and subtle glass rim.</p>
+          <h3 data-i18n="f1Title">Auto Squircle Builder</h3>
+          <p data-i18n="f1Desc">Drop any PNG, JPG, TIFF, SVG, or ICNS to frame it into Apple's 824/1024 HIG squircle with subtle elevation shadow.</p>
         </div>
         <div class="card">
-          <div class="card-icon">🛡️</div>
+          <div class="card-icon">◎</div>
           <h3 data-i18n="f2Title">SIP-Safe Dock Launchers</h3>
-          <p data-i18n="f2Desc">Generate lightweight native .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Calculator — custom Dock icons without disabling SIP.</p>
+          <p data-i18n="f2Desc">Create lightweight .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Mail while keeping SIP on.</p>
         </div>
         <div class="card">
           <div class="card-icon">⚡</div>
           <h3 data-i18n="f3Title">1-Click SSV Mount &amp; Bless</h3>
-          <p data-i18n="f3Desc">With SIP &amp; Authenticated Root disabled, Glyph handles mounting /tmp/glyph_mount, backing up original .icns files, swapping Finder PNGs, and committing snapshots.</p>
+          <p data-i18n="f3Desc">With SIP and Authenticated Root disabled, Glyph mounts /tmp/glyph_mount, backs up original .icns files, swaps Finder PNGs, and commits snapshots.</p>
         </div>
         <div class="card">
-          <div class="card-icon">↩️</div>
-          <h3 data-i18n="f4Title">Automatic Backups &amp; Restore</h3>
-          <p data-i18n="f4Desc">Never lose an original icon. Every customized app or system resource can be restored in one click, with instant Dock and IconServices cache refresh.</p>
+          <div class="card-icon">↩</div>
+          <h3 data-i18n="f4Title">Backups &amp; Restore</h3>
+          <p data-i18n="f4Desc">Revert any modified app or system resource in one click, with automatic Dock and IconServices cache refresh.</p>
         </div>
         <div class="card">
-          <div class="card-icon">🌐</div>
-          <h3 data-i18n="f5Title">6 Languages Instantly</h3>
-          <p data-i18n="f5Desc">Switch live between English, Czech, Slovak, German, Spanish, and Italian directly from the floating PrismUI header bar.</p>
+          <div class="card-icon">Aa</div>
+          <h3 data-i18n="f5Title">6 Languages</h3>
+          <p data-i18n="f5Desc">Switch instantly between English, Czech, Slovak, German, Spanish, and Italian from the top bar.</p>
         </div>
         <div class="card">
-          <div class="card-icon">🪶</div>
-          <h3 data-i18n="f6Title">Zero-Dependency SwiftUI</h3>
-          <p data-i18n="f6Desc">Pure native SwiftUI &amp; AppKit (~2 MB app, no Electron, no background daemon) — part of ConradZn's PrismUI macOS suite alongside Aera and LenSMC.</p>
+          <div class="card-icon">⌘</div>
+          <h3 data-i18n="f6Title">Standalone Swift Binary</h3>
+          <p data-i18n="f6Desc">Pure SwiftUI &amp; AppKit (~2 MB, no Electron, no background daemon) for instant startup.</p>
         </div>
       </div>
     </section>
@@ -332,16 +331,15 @@
       <div style="display:flex; align-items:center; gap:8px;">
         <img src="./favicon.svg?v=3d2" width="20" height="20" alt="Glyph" style="border-radius:5px;" />
         <strong>Glyph</strong>
-        <span>· <strong>PrismUI</strong> (ConradZn Identity) · MIT License</span>
+        <span>· MIT License</span>
       </div>
       <div class="made-with" style="gap:14px;">
         <a href="https://conradzn.github.io/Aera/">Aera</a>
         <span>·</span>
         <a href="https://conradzn.github.io/LenSMC/">LenSMC</a>
         <span>·</span>
-        <a href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener" style="color:var(--accent-violet);">☕ Buy Me a Coffee</a>
+        <a href="https://buymeacoffee.com/ieu8wenfjg" target="_blank" rel="noopener" style="color:var(--accent-violet);">Buy Me a Coffee</a>
         <span>·</span>
-        <span>developed by</span>
         <a href="https://github.com/ConradZn" target="_blank" rel="noopener">ConradZn</a>
       </div>
     </div>
@@ -362,7 +360,7 @@
         heroTitle1: "Every macOS icon,", heroTitle2: "crafted your way.",
         heroSub: "A native SwiftUI icon customizer with dual-mode power: customize apps, folders, drives, and Apple Dock Launchers with full SIP enabled — or unlock SSV System Mode for direct /System/Applications & Finder icon swaps.",
         ctaDownload: "Download Glyph v1.0", ctaSource: "View on GitHub",
-        metaNote: "PrismUI · Native SwiftUI · Auto macOS Squircle Builder · 6 Languages · Successor to MOIC",
+        metaNote: "SwiftUI · Auto Squircle Builder · 6 Languages · Successor to MOIC",
         tabApps: "Apps & Squircle Builder", tabFolders: "Folders & SIP-Safe Dock Launchers", tabSSV: "System SSV Mode",
         capApps: "Search /Applications & ~/Applications, drag & drop PNG/ICNS/JPG/SVG, auto-mask into a macOS Tahoe squircle, and apply or restore in one click.",
         capFolders: "Customize any folder or external drive, and generate SIP-safe native Dock Launchers for Safari, Notes, Mail, Messages, and other Apple system apps.",
@@ -376,13 +374,13 @@
         r4c1: "Apple system apps (Safari, Notes, Mail…)", r4c2: "✓ SIP-safe native Dock Launchers", r4c3: "✓ Direct /System/Applications swap",
         r5c1: "Finder Dock icon (finder.png & @2x)", r5c2: "— Requires SSV write access", r5c3: "✓ Auto 128px & 256px Dock swap",
         r6c1: "APFS Snapshot commit (bless) & cache flush", r6c2: "Not needed", r6c3: "✓ Built-in 1-click commit",
-        featEyebrow: "Built with PrismUI", featTitle: "Crafted for speed, safety & macOS Tahoe.",
-        f1Title: "Auto macOS Squircle Builder", f1Desc: "Drop any PNG, JPG, TIFF, SVG, or ICNS and let Glyph frame it into Apple's exact 824/1024 HIG squircle with soft elevation shadow and subtle glass rim.",
-        f2Title: "SIP-Safe Dock Launchers", f2Desc: "Generate lightweight native .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Calculator — custom Dock icons without disabling SIP.",
-        f3Title: "1-Click SSV Mount & Bless", f3Desc: "With SIP & Authenticated Root disabled, Glyph handles mounting /tmp/glyph_mount, backing up original .icns files, swapping Finder PNGs, and committing snapshots.",
-        f4Title: "Automatic Backups & Restore", f4Desc: "Never lose an original icon. Every customized app or system resource can be restored in one click, with instant Dock and IconServices cache refresh.",
-        f5Title: "6 Languages Instantly", f5Desc: "Switch live between English, Czech, Slovak, German, Spanish, and Italian directly from the floating PrismUI header bar.",
-        f6Title: "Zero-Dependency SwiftUI", f6Desc: "Pure native SwiftUI & AppKit (~2 MB app, no Electron, no background daemon) — part of ConradZn's PrismUI macOS suite alongside Aera and LenSMC.",
+        featEyebrow: "Features", featTitle: "Fast, safe, and ready for macOS Tahoe.",
+        f1Title: "Auto Squircle Builder", f1Desc: "Drop any PNG, JPG, TIFF, SVG, or ICNS to frame it into Apple's 824/1024 HIG squircle with subtle elevation shadow.",
+        f2Title: "SIP-Safe Dock Launchers", f2Desc: "Create lightweight .app wrappers in ~/Applications/Glyph Launchers for Safari, Notes, Messages, or Mail while keeping SIP on.",
+        f3Title: "1-Click SSV Mount & Bless", f3Desc: "With SIP and Authenticated Root disabled, Glyph mounts /tmp/glyph_mount, backs up original .icns files, swaps Finder PNGs, and commits snapshots.",
+        f4Title: "Backups & Restore", f4Desc: "Revert any modified app or system resource in one click, with automatic Dock and IconServices cache refresh.",
+        f5Title: "6 Languages", f5Desc: "Switch instantly between English, Czech, Slovak, German, Spanish, and Italian from the top bar.",
+        f6Title: "Standalone Swift Binary", f6Desc: "Pure SwiftUI & AppKit (~2 MB, no Electron, no background daemon) for instant startup.",
         instEyebrow: "Getting Started", instTitle: "Ready in 30 seconds.",
         s1Title: "Install Glyph.app", s1Desc: "Download Glyph-v1.0.dmg from GitHub Releases and drag Glyph.app to /Applications. Standard Mode (apps, folders, drives, Dock Launchers) works immediately with full SIP enabled.",
         s2Title: "Optional: Enable SSV System Mode", s2Desc: "Only if you want direct /System/Applications and Finder Dock icon replacement, run this in macOS Recovery Terminal and reboot:",
@@ -395,7 +393,7 @@
         heroTitle1: "Každá ikona v macOS,", heroTitle2: "přesně podle tebe.",
         heroSub: "Nativní SwiftUI aplikace pro úpravu ikon se dvěma režimy: upravuj aplikace, složky, disky i Apple Dock Launchery se zapnutým SIPem — nebo odemkni SSV System Mode pro přímou výměnu ikon v /System/Applications a Finderu.",
         ctaDownload: "Stáhnout Glyph v1.0", ctaSource: "Zobrazit na GitHubu",
-        metaNote: "PrismUI · Nativní SwiftUI · Auto macOS Squircle · 6 jazyků · Nástupce MOIC",
+        metaNote: "SwiftUI · Auto Squircle · 6 jazyků · Nástupce MOIC",
         tabApps: "Aplikace a Squircle Builder", tabFolders: "Složky a SIP-Safe Dock Launchery", tabSSV: "Systémový režim SSV",
         capApps: "Vyhledávej v /Applications a ~/Applications, přetáhni PNG/ICNS/JPG/SVG, automaticky vyřízni do macOS Tahoe squircle a aplikuj nebo obnov jedním kliknutím.",
         capFolders: "Uprav ikonu libovolné složky nebo externího disku a vytvářej SIP-safe nativní Dock Launchery pro Safari, Poznámky, Mail, Zprávy a další Apple aplikace.",
@@ -409,13 +407,13 @@
         r4c1: "Systémové Apple appky (Safari, Poznámky…)", r4c2: "✓ SIP-safe nativní Dock Launchery", r4c3: "✓ Přímá výměna v /System/Applications",
         r5c1: "Ikona Finderu v Docku (finder.png & @2x)", r5c2: "— Vyžaduje zápis do SSV", r5c3: "✓ Auto 128px & 256px výměna v Docku",
         r6c1: "APFS Snapshot commit (bless) a vymazání cache", r6c2: "Není potřeba", r6c3: "✓ Vestavěný 1-klik commit",
-        featEyebrow: "Postaveno na PrismUI", featTitle: "Rychlé, bezpečné a navržené pro macOS Tahoe.",
-        f1Title: "Auto macOS Squircle Builder", f1Desc: "Přetáhni PNG, JPG, TIFF, SVG nebo ICNS a Glyph ho automaticky usadí do přesných Apple proporcí 824/1024 se stínem a jemným skleněným lemem.",
-        f2Title: "SIP-Safe Dock Launchery", f2Desc: "Vytvářej lehké nativní .app launchery v ~/Applications/Glyph Launchers pro Safari, Poznámky, Zprávy nebo Kalkulačku — vlastní ikony v Docku bez vypínání SIPu.",
-        f3Title: "1-Klik SSV Mount a Bless", f3Desc: "S vypnutým SIP a Authenticated Root zvládne Glyph připojit /tmp/glyph_mount, zálohovat původní .icns, vyměnit ikonu Finderu a zapsat snapshot.",
-        f4Title: "Automatické zálohy a obnova", f4Desc: "O původní ikonu nikdy nepřijdeš. Každou upravenou aplikaci nebo systémový soubor vrátíš zpět jedním kliknutím včetně restartu Docku.",
-        f5Title: "6 jazyků okamžitě", f5Desc: "Přepínej za běhu mezi češtinou, angličtinou, slovenštinou, němčinou, španělštinou a italštinou přímo z horní PrismUI lišty.",
-        f6Title: "Zero-Dependency SwiftUI", f6Desc: "Čisté nativní SwiftUI a AppKit (~2 MB, žádný Electron, žádný daemon na pozadí) — součást ConradZn rodiny PrismUI vedle Aery a LenSMC.",
+        featEyebrow: "Funkce", featTitle: "Rychlé, bezpečné a připravené na macOS Tahoe.",
+        f1Title: "Auto Squircle Builder", f1Desc: "Přetáhni PNG, JPG, TIFF, SVG nebo ICNS a Glyph ho přesně usadí do Apple proporcí 824/1024 s jemným stínem.",
+        f2Title: "SIP-Safe Dock Launchery", f2Desc: "Vytvářej lehké .app launchery v ~/Applications/Glyph Launchers pro Safari, Poznámky, Zprávy nebo Mail bez vypínání SIPu.",
+        f3Title: "1-Klik SSV Mount a Bless", f3Desc: "S vypnutým SIP a Authenticated Root připojí /tmp/glyph_mount, zazálohuje původní .icns, vymění Finder PNG a zapíše snapshot.",
+        f4Title: "Zálohy a obnova", f4Desc: "Každou upravenou aplikaci nebo systémovou ikonu vrátíš zpět jedním kliknutím včetně obnovy cache Docku.",
+        f5Title: "6 jazyků", f5Desc: "Přepínej za běhu mezi češtinou, angličtinou, slovenštinou, němčinou, španělštinou a italštinou přímo z horní lišty.",
+        f6Title: "Samostatná Swift aplikace", f6Desc: "Čisté SwiftUI a AppKit (~2 MB, bez Electronu a bez daemonu na pozadí) pro okamžitý start.",
         instEyebrow: "Jak začít", instTitle: "Připraveno za 30 sekund.",
         s1Title: "Nainstaluj Glyph.app", s1Desc: "Stáhni Glyph-v1.0.dmg z GitHub Releases a přetáhni Glyph.app do /Applications. Standardní režim (aplikace, složky, disky, Dock Launchery) funguje okamžitě i se zapnutým SIPem.",
         s2Title: "Volitelně: Odemkni SSV System Mode", s2Desc: "Pouze pokud chceš přímo měnit ikony v /System/Applications a ikonu Finderu v Docku, spusť v Terminálu v macOS Recovery:",
