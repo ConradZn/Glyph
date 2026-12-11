@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Glyph — macOS Icon Customizer</title>
   <meta name="description" content="Native macOS icon customizer for apps, folders, drives, SIP-safe Apple Dock Launchers, and SSV System & Finder icon replacement." />
-  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d2" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d2" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d3" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d3" />
   <meta name="theme-color" content="#09090B" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -113,23 +113,43 @@
     .made-with a { display: inline-flex; align-items: center; gap: 5px; font-weight: 650; color: var(--text); }
     @media (max-width: 820px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } .nav-link { display: none; } }
   
-    /* === Monochrome Dark + Brushed Silver === */
+    /* === PrismUI V3 Spectral Obsidian === */
     :root {
-      --canvas: #09090B;
-      --surface: rgba(18, 18, 20, 0.90);
-      --surface-solid: #121214;
-      --surface-subtle: #151517;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #F5F5F5;
-      --text-secondary: #A3A3A3;
-      --muted: #71717A;
-      --accent-violet: #D4D4D8;
-      --accent-indigo: #8A8A95;
-      --accent-lilac: #F4F4F5;
-      --accent: linear-gradient(120deg, #FFFFFF 0%, #D4D4D8 52%, #8A8A95 100%);
-      --btn-bg: #FFFFFF;
-      --btn-text: #09090B;
+      --canvas: #060910;
+      --surface: rgba(11, 15, 24, 0.84);
+      --surface-solid: #0C101A;
+      --surface-subtle: #111725;
+      --border: rgba(218, 232, 255, 0.09);
+      --border-strong: rgba(218, 232, 255, 0.17);
+      --text: #F5F7FC;
+      --text-secondary: #9CA6BA;
+      --muted: #6C768B;
+      --accent-violet: #A78BFA;
+      --accent-indigo: #38BDF8;
+      --accent-lilac: #E2E8F8;
+      --accent: linear-gradient(115deg, #38BDF8 0%, #8B5CF6 52%, #FB923C 100%);
+      --btn-bg: #F5F7FC;
+      --btn-text: #060910;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      background:
+        radial-gradient(640px 360px at 78% 12%, rgba(139, 92, 246, 0.14), transparent 65%),
+        radial-gradient(520px 300px at 88% 22%, rgba(251, 146, 60, 0.11), transparent 62%),
+        radial-gradient(560px 320px at 22% 16%, rgba(56, 189, 248, 0.10), transparent 65%);
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
     html[data-resolved-theme="dark"] .btn-primary,
     html[data-resolved-theme="dark"] .btn-accent,
@@ -158,7 +178,7 @@
   <div class="header-wrap">
     <header class="header-bar">
       <a class="brand" href="#">
-        <img class="brand-icon" src="./favicon.svg?v=3d2" alt="Glyph" />
+        <img class="brand-icon" src="./favicon.svg?v=3d3" alt="Glyph" />
         <span>Glyph</span>
       </a>
       <nav class="nav-right">
@@ -329,7 +349,7 @@
   <footer>
     <div class="footer-inner">
       <div style="display:flex; align-items:center; gap:8px;">
-        <img src="./favicon.svg?v=3d2" width="20" height="20" alt="Glyph" style="border-radius:5px;" />
+        <img src="./favicon.svg?v=3d3" width="20" height="20" alt="Glyph" style="border-radius:5px;" />
         <strong>Glyph</strong>
         <span>· MIT License</span>
       </div>
