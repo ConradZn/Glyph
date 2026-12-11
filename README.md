@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/icon-1024.png?v=3d3" width="112" height="112" alt="Glyph Icon" />
+  <img src="assets/icon-1024.png?v=3d5" width="112" height="112" alt="Glyph Icon" />
 </p>
 
 <h1 align="center">Glyph</h1>
@@ -29,7 +29,7 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/apps.png?v=3d2" width="880" alt="Glyph Apps and Squircle Editor" />
+  <img src="docs/screenshots/apps.png?v=3d5" width="880" alt="Glyph Apps and Squircle Editor" />
   <br/>
   <sub><strong>Apps</strong> — Live search across <code>/Applications</code> &amp; <code>~/Applications</code>, drag-and-drop framing, HIG squircle masking, and one-click restore.</sub>
 </p>
@@ -37,11 +37,11 @@
 <table>
   <tr>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/folders.png?v=3d2" width="100%" alt="Glyph Folders and Dock Launchers" /><br/>
+      <img src="docs/screenshots/folders.png?v=3d5" width="100%" alt="Glyph Folders and Dock Launchers" /><br/>
       <sub><strong>Folders &amp; Dock Launchers</strong> — Customize folders or external drives and create SIP-safe launchers for Apple apps.</sub>
     </td>
     <td align="center" valign="top" width="50%">
-      <img src="docs/screenshots/ssv.png?v=3d2" width="100%" alt="Glyph SSV System Mode" /><br/>
+      <img src="docs/screenshots/ssv.png?v=3d5" width="100%" alt="Glyph SSV System Mode" /><br/>
       <sub><strong>System SSV</strong> — Live SIP / Authenticated Root status, 1-click mount, and direct <code>/System/Applications</code> &amp; Finder swaps.</sub>
     </td>
   </tr>
@@ -112,7 +112,7 @@ open build/Glyph.app
 [MIT](LICENSE)
 
 <p align="center">
-  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=3" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
+  <a href="https://buymeacoffee.com/ieu8wenfjg"><img src="https://raw.githubusercontent.com/ConradZn/ConradZn/main/assets/bmc-readme-banner.png?v=4" width="760" alt="Support ConradZn on Buy Me a Coffee" /></a>
 </p>
 
 <p align="center">
