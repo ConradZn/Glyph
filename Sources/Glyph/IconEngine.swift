@@ -480,6 +480,125 @@ final class GlyphIconEngine: ObservableObject {
 
     // MARK: - Mode 2B: Bulk SSV & App Icon Pack Replacement
 
+    /// One-click single system app (or Finder / Safari) replacement: auto-mounts SSV, writes & verifies icon, creates snapshot, flushes caches, unmounts.
+    func replaceSingleSSVTarget(_ target: BulkTargetOption, sourceImage: NSImage, applySquircle: Bool) {
+        let needsSSV = (target.kind == .ssvSystemApp || target.kind == .ssvFinder)
+        if needsSSV && !canUseSSV {
+            setFeedback("Disable SIP & Authenticated Root in Recovery Mode first.", isError: true)
+            return
+        }
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            do {
+                let stageDir = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_single_\(UUID().uuidString)", isDirectory: true)
+                try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
+
+                let finalImg = self.prepareIconImage(sourceImage, applySquircle: applySquircle)
+                let pngURL = stageDir.appendingPathComponent("icon.png")
+                try self.writePNG(from: finalImg, size: 1024, to: pngURL)
+
+                var f1x: String? = nil
+                var f2x: String? = nil
+                if target.kind == .ssvFinder {
+                    let u1 = stageDir.appendingPathComponent("finder_1x.png")
+                    let u2 = stageDir.appendingPathComponent("finder_2x.png")
+                    try self.writePNG(from: finalImg, size: 128, to: u1)
+                    try self.writePNG(from: finalImg, size: 256, to: u2)
+                    f1x = u1.path
+                    f2x = u2.path
+                }
+
+                let backupDir = self.supportDir.appendingPathComponent("SSVBackups", isDirectory: true).path
+                let job = SSVBatchJob(
+                    ssvMountPath: self.ssvMountPath,
+                    backupDir: backupDir,
+                    items: [
+                        SSVBatchJob.Item(
+                            kind: target.kind.rawValue,
+                            targetPath: target.targetPath,
+                            renderedPNGPath: pngURL.path,
+                            finder1xPNGPath: f1x,
+                            finder2xPNGPath: f2x
+                        )
+                    ]
+                )
+                let manifestURL = stageDir.appendingPathComponent("batch.json")
+                try JSONEncoder().encode(job).write(to: manifestURL)
+
+                let exePath = Bundle.main.executablePath ?? ProcessInfo.processInfo.arguments[0]
+                let scriptURL = stageDir.appendingPathComponent("run_single.sh")
+                let mountSection = needsSSV ? """
+                if [ ! -d '\(self.ssvMountPath)/System/Applications' ]; then
+                    mkdir -p '\(self.ssvMountPath)' || exit 1
+                    ROOT_DEV=$(mount | head -n 1 | sed -E 's|^(/dev/disk[0-9]+s[0-9]+).*|\\1|')
+                    mount -o nobrowse -t apfs "$ROOT_DEV" '\(self.ssvMountPath)' || exit 1
+                fi
+                """ : ""
+
+                let commitSection = needsSSV ? """
+                sync
+                BLESS_OUT=$(bless --mount '\(self.ssvMountPath)' --bootefi --create-snapshot 2>&1)
+                BLESS_RC=$?
+                if [ $BLESS_RC -ne 0 ]; then
+                    echo "$BATCH_OUT | Snapshot failed: $BLESS_OUT"
+                    exit $BLESS_RC
+                fi
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                umount '\(self.ssvMountPath)' 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "$BATCH_OUT · Snapshot OK"
+                """ : """
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "$BATCH_OUT"
+                """
+
+                let scriptContent = """
+                #!/bin/bash
+                \(mountSection)
+                BATCH_OUT=$('\(exePath)' --apply-ssv-batch '\(manifestURL.path)' 2>&1)
+                RC=$?
+                if [ $RC -ne 0 ]; then
+                    echo "$BATCH_OUT"
+                    exit $RC
+                fi
+                \(commitSection)
+                """
+                try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+
+                let (ok, out) = Self.runAdminShell("/bin/bash '\(scriptURL.path)'")
+                try? FileManager.default.removeItem(at: stageDir)
+
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.refreshSIPStatus()
+                    if ok {
+                        if needsSSV {
+                            self.needsRebootForSSV = true
+                            self.setFeedback("✓ \(target.displayName) — \(self.l10n.bulkRebootNowHint)", isError: false)
+                        } else {
+                            self.setFeedback("✓ \(target.displayName)", isError: false)
+                            self.scanAllApps()
+                        }
+                    } else {
+                        self.setFeedback("SSV error: \(out)", isError: true)
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.setFeedback("Icon error: \(error.localizedDescription)", isError: true)
+                }
+            }
+        }
+    }
+
+    var systemOnlySSVTargets: [BulkTargetOption] {
+        allBulkTargets.filter { $0.kind == .ssvFinder || $0.kind == .ssvSystemApp || $0.targetPath == "/Applications/Safari.app" }
+    }
+
     var allBulkTargets: [BulkTargetOption] {
         var opts: [BulkTargetOption] = [
             BulkTargetOption(

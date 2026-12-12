@@ -42,7 +42,11 @@ struct MainGlyphView: View {
     @State private var selectedSystemApp: InstalledAppItem?
     @State private var stagedImage: NSImage?
     @State private var selectedFolderURL: URL?
+    @State private var ssvTargetId: String = "finder"
+    @State private var ssvPickedImage: NSImage?
+    @State private var ssvPickedFileName: String = ""
     @State private var isDropTargeted = false
+    @State private var isSSVDropTargeted = false
     @State private var isBulkDropTargeted = false
     @State private var copiedCmds = false
 
@@ -641,35 +645,124 @@ struct MainGlyphView: View {
                             .padding(12)
                             .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 12))
                         } else {
-                            // Step 1 & Step 3 Controls + Single-app SSV controls
-                            VStack(alignment: .leading, spacing: 12) {
-                                HStack(spacing: 10) {
-                                    Button { engine.mountSSVVolume() } label: {
-                                        Text(t.mountSSVBtn)
-                                            .font(.system(size: 12.5, weight: .semibold))
-                                            .foregroundColor(GlyphPalette.obsidian)
-                                            .padding(.horizontal, 16)
-                                            .padding(.vertical, 9)
-                                            .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
-                                    }
-                                    .buttonStyle(.plain)
+                            // Simple 3-step Single-App SSV Replace (1. Choose App → 2. Choose File → 3. Replace)
+                            let ssvTargets = engine.systemOnlySSVTargets
+                            let activeTarget = ssvTargets.first(where: { $0.id == ssvTargetId }) ?? ssvTargets.first
 
-                                    Button {
-                                        engine.commitSSVSnapshotAndFlush()
-                                    } label: {
-                                        Text(t.commitSnapshotBtn)
-                                            .font(.system(size: 12.5, weight: .semibold))
-                                            .foregroundColor(.white)
-                                            .padding(.horizontal, 14)
-                                            .padding(.vertical, 9)
-                                            .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(t.ssvSingleDesc)
+                                    .font(.system(size: 12))
+                                    .foregroundColor(GlyphPalette.textSecondary)
+
+                                // 1. Pick System App (including Finder & Safari)
+                                HStack(spacing: 12) {
+                                    Text(t.ssvPickAppLabel)
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(GlyphPalette.textSecondary)
+                                        .frame(width: 112, alignment: .leading)
+
+                                    if let cur = activeTarget {
+                                        Image(nsImage: NSWorkspace.shared.icon(forFile: cur.targetPath))
+                                            .resizable()
+                                            .interpolation(.high)
+                                            .frame(width: 30, height: 30)
                                     }
-                                    .buttonStyle(.plain)
-                                    .disabled(!engine.isSSVMounted || engine.isBusy)
-                                    .opacity(!engine.isSSVMounted ? 0.45 : 1.0)
+
+                                    Picker("", selection: $ssvTargetId) {
+                                        ForEach(ssvTargets) { opt in
+                                            Text(opt.displayName).tag(opt.id)
+                                        }
+                                    }
+                                    .labelsHidden()
+                                    .pickerStyle(.menu)
+                                    .frame(maxWidth: 320)
+
+                                    Spacer()
+                                }
+                                .padding(10)
+                                .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(GlyphPalette.border, lineWidth: 1))
+
+                                // 2. Pick Replacement Icon File (click or drag & drop)
+                                HStack(spacing: 12) {
+                                    Text(t.ssvPickFileLabel)
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(GlyphPalette.textSecondary)
+                                        .frame(width: 112, alignment: .leading)
+
+                                    if let img = ssvPickedImage {
+                                        Image(nsImage: engine.prepareIconImage(img, applySquircle: engine.autoSquircle))
+                                            .resizable()
+                                            .interpolation(.high)
+                                            .scaledToFit()
+                                            .frame(width: 38, height: 38)
+                                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                    } else {
+                                        Image(systemName: "photo.badge.plus")
+                                            .font(.system(size: 18))
+                                            .foregroundColor(GlyphPalette.lilac)
+                                            .frame(width: 38, height: 38)
+                                            .background(GlyphPalette.violet.opacity(0.14), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                                    }
+
+                                    Text(ssvPickedFileName.isEmpty ? t.ssvNoFileChosen : ssvPickedFileName)
+                                        .font(.system(size: 12, weight: ssvPickedFileName.isEmpty ? .regular : .semibold))
+                                        .foregroundColor(ssvPickedFileName.isEmpty ? GlyphPalette.textMuted : GlyphPalette.textPrimary)
+                                        .lineLimit(1)
+                                        .truncationMode(.middle)
 
                                     Spacer()
 
+                                    Button { pickSSVSingleIconFile() } label: {
+                                        HStack(spacing: 5) {
+                                            Image(systemName: "photo")
+                                            Text(t.chooseFile)
+                                        }
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 13)
+                                        .padding(.vertical, 7)
+                                        .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 9))
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(10)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .fill(isSSVDropTargeted ? GlyphPalette.violet.opacity(0.16) : GlyphPalette.surface2)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                        .strokeBorder(
+                                            isSSVDropTargeted ? GlyphPalette.violet : GlyphPalette.border,
+                                            style: StrokeStyle(lineWidth: isSSVDropTargeted ? 1.5 : 1, dash: isSSVDropTargeted ? [5, 4] : [])
+                                        )
+                                )
+                                .onDrop(of: [.fileURL], isTargeted: $isSSVDropTargeted) { providers in
+                                    handleSSVSingleDrop(providers)
+                                }
+
+                                // Optional squircle toggle + shape
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Toggle(isOn: $engine.autoSquircle) {
+                                        Text(t.bulkSquircleToggle)
+                                            .font(.system(size: 12, weight: .medium))
+                                            .foregroundColor(GlyphPalette.textSecondary)
+                                    }
+                                    .toggleStyle(.switch)
+                                    .controlSize(.small)
+
+                                    if engine.autoSquircle {
+                                        SquircleStylePicker(
+                                            selection: $engine.squircleStyle,
+                                            classicLabel: t.squircleStyleClassic,
+                                            tahoeLabel: t.squircleStyleTahoe
+                                        )
+                                    }
+                                }
+
+                                // 3. Action row: Restore All (secondary) + Reboot (if ready) + Big Replace Button
+                                HStack(spacing: 10) {
                                     Button {
                                         engine.restoreAllSSVIcons()
                                     } label: {
@@ -686,51 +779,48 @@ struct MainGlyphView: View {
                                     .buttonStyle(.plain)
                                     .disabled(engine.isBusy)
                                     .opacity(engine.isBusy ? 0.45 : 1.0)
-                                }
 
-                                HStack(spacing: 10) {
-                                    Button { pickIconImage() } label: {
-                                        HStack(spacing: 5) {
-                                            Image(systemName: "photo")
-                                            Text(t.chooseFile)
+                                    Spacer()
+
+                                    if engine.needsRebootForSSV {
+                                        Button {
+                                            engine.promptMacReboot()
+                                        } label: {
+                                            HStack(spacing: 6) {
+                                                Image(systemName: "arrow.triangle.2.circlepath")
+                                                Text(t.rebootNowBtn)
+                                            }
+                                            .font(.system(size: 12.5, weight: .bold))
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 15)
+                                            .padding(.vertical, 9)
+                                            .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
                                         }
-                                        .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(GlyphPalette.lilac)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(GlyphPalette.violet.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                                        .buttonStyle(.plain)
                                     }
-                                    .buttonStyle(.plain)
 
                                     Button {
-                                        guard let sysApp = selectedSystemApp, let img = stagedImage else { return }
-                                        engine.replaceSSVSystemAppIcon(app: sysApp, sourceImage: img, applySquircle: engine.autoSquircle)
+                                        guard let target = activeTarget, let img = ssvPickedImage else { return }
+                                        engine.replaceSingleSSVTarget(target, sourceImage: img, applySquircle: engine.autoSquircle)
                                     } label: {
-                                        Text(t.replaceSystemAppBtn)
-                                            .font(.system(size: 12, weight: .semibold))
-                                            .foregroundColor(.white)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 10))
+                                        HStack(spacing: 6) {
+                                            if engine.isBusy {
+                                                ProgressView()
+                                                    .controlSize(.small)
+                                            } else {
+                                                Image(systemName: "sparkles")
+                                            }
+                                            Text(t.ssvReplaceBtn)
+                                        }
+                                        .font(.system(size: 13, weight: .bold))
+                                        .foregroundColor(GlyphPalette.obsidian)
+                                        .padding(.horizontal, 20)
+                                        .padding(.vertical, 9)
+                                        .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
                                     }
                                     .buttonStyle(.plain)
-                                    .disabled(!engine.isSSVMounted || selectedSystemApp == nil || stagedImage == nil || engine.isBusy)
-                                    .opacity((!engine.isSSVMounted || selectedSystemApp == nil || stagedImage == nil) ? 0.45 : 1.0)
-
-                                    Button {
-                                        guard let img = stagedImage else { return }
-                                        engine.replaceSSVFinderIcon(sourceImage: img, applySquircle: engine.autoSquircle)
-                                    } label: {
-                                        Text(t.replaceFinderBtn)
-                                            .font(.system(size: 12, weight: .semibold))
-                                            .foregroundColor(.white)
-                                            .padding(.horizontal, 12)
-                                            .padding(.vertical, 8)
-                                            .background(GlyphPalette.sky, in: RoundedRectangle(cornerRadius: 10))
-                                    }
-                                    .buttonStyle(.plain)
-                                    .disabled(!engine.isSSVMounted || stagedImage == nil || engine.isBusy)
-                                    .opacity((!engine.isSSVMounted || stagedImage == nil) ? 0.45 : 1.0)
+                                    .disabled(activeTarget == nil || ssvPickedImage == nil || engine.isBusy)
+                                    .opacity((activeTarget == nil || ssvPickedImage == nil || engine.isBusy) ? 0.45 : 1.0)
                                 }
                             }
                         }
@@ -1081,6 +1171,35 @@ struct MainGlyphView: View {
         if panel.runModal() == .OK, let url = panel.url, let img = NSImage(contentsOf: url) {
             stagedImage = img
         }
+    }
+
+    private func pickSSVSingleIconFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .icns, .jpeg, .tiff, .svg, .image]
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        if panel.runModal() == .OK, let url = panel.url, let img = NSImage(contentsOf: url) {
+            ssvPickedImage = img
+            ssvPickedFileName = url.lastPathComponent
+        }
+    }
+
+    private func handleSSVSingleDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+        if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+                if let data = item as? Data,
+                   let url = URL(dataRepresentation: data, relativeTo: nil),
+                   let img = NSImage(contentsOf: url) {
+                    DispatchQueue.main.async {
+                        self.ssvPickedImage = img
+                        self.ssvPickedFileName = url.lastPathComponent
+                    }
+                }
+            }
+            return true
+        }
+        return false
     }
 
     private func pickFolderOrDrive() {
