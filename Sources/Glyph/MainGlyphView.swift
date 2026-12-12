@@ -43,6 +43,7 @@ struct MainGlyphView: View {
     @State private var stagedImage: NSImage?
     @State private var selectedFolderURL: URL?
     @State private var isDropTargeted = false
+    @State private var isBulkDropTargeted = false
     @State private var copiedCmds = false
 
     private var t: GlyphL10n { engine.l10n }
@@ -315,18 +316,28 @@ struct MainGlyphView: View {
 
                         iconDropZone
 
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(t.autoSquircleTitle)
-                                    .font(.system(size: 13, weight: .semibold))
-                                    .foregroundColor(GlyphPalette.textPrimary)
-                                Text(t.autoSquircleDesc)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(GlyphPalette.textSecondary)
+                        VStack(spacing: 10) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(t.autoSquircleTitle)
+                                        .font(.system(size: 13, weight: .semibold))
+                                        .foregroundColor(GlyphPalette.textPrimary)
+                                    Text(t.autoSquircleDesc)
+                                        .font(.system(size: 11))
+                                        .foregroundColor(GlyphPalette.textSecondary)
+                                }
+                                Spacer()
+                                GlyphPillToggle(isOn: engine.autoSquircle) { val in
+                                    engine.autoSquircle = val
+                                }
                             }
-                            Spacer()
-                            GlyphPillToggle(isOn: engine.autoSquircle) { val in
-                                engine.autoSquircle = val
+
+                            if engine.autoSquircle {
+                                SquircleStylePicker(
+                                    selection: $engine.squircleStyle,
+                                    classicLabel: t.squircleStyleClassic,
+                                    tahoeLabel: t.squircleStyleTahoe
+                                )
                             }
                         }
                         .padding(12)
@@ -561,147 +572,339 @@ struct MainGlyphView: View {
         }
     }
 
-    // MARK: - 3. System SSV Tab (Full No-SIP System & Finder Icon Mode)
+    // MARK: - 3. System SSV Tab (Full No-SIP System & Finder Icon Mode + Bulk Pack)
 
     private var systemSSVTab: some View {
-        VStack(spacing: 14) {
-            GlyphBentoCard(accentGlow: engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber, padding: 18) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(t.ssvTitle)
-                                .font(.system(size: 16, weight: .bold))
+        ScrollView {
+            VStack(spacing: 14) {
+                GlyphBentoCard(accentGlow: engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber, padding: 18) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(t.ssvTitle)
+                                    .font(.system(size: 16, weight: .bold))
+                                    .foregroundColor(GlyphPalette.textPrimary)
+                                Text(engine.canUseSSV ? t.sipDisabled : t.ssvLockedTitle)
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundColor(engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber)
+                            }
+                            Spacer()
+                            Button { engine.refreshSIPStatus() } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "arrow.clockwise")
+                                    Text(t.recheckSIP)
+                                }
+                                .font(.system(size: 11.5, weight: .semibold))
                                 .foregroundColor(GlyphPalette.textPrimary)
-                            Text(engine.canUseSSV ? t.sipDisabled : t.ssvLockedTitle)
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundColor(engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber)
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(GlyphPalette.surface2, in: Capsule())
+                                .overlay(Capsule().strokeBorder(GlyphPalette.border, lineWidth: 1))
+                            }
+                            .buttonStyle(.plain)
+                        }
+
+                        HStack(spacing: 10) {
+                            GlyphStatusBadge(text: "SIP: \(engine.isSIPDisabled ? "Disabled" : "Enabled")", color: engine.isSIPDisabled ? GlyphPalette.emerald : GlyphPalette.amber)
+                            GlyphStatusBadge(text: "Auth Root: \(engine.isAuthRootDisabled ? "Disabled" : "Enabled")", color: engine.isAuthRootDisabled ? GlyphPalette.emerald : GlyphPalette.amber)
+                            if engine.isSSVMounted {
+                                GlyphStatusBadge(text: t.ssvMountedBadge, color: GlyphPalette.sky)
+                            }
+                        }
+
+                        if !engine.canUseSSV {
+                            Text(t.ssvLockedDesc)
+                                .font(.system(size: 12.5))
+                                .foregroundColor(GlyphPalette.textSecondary)
+
+                            HStack {
+                                Text("csrutil disable && csrutil authenticated-root disable")
+                                    .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                                    .foregroundColor(GlyphPalette.lilac)
+                                    .textSelection(.enabled)
+                                Spacer()
+                                Button {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString("csrutil disable\ncsrutil authenticated-root disable", forType: .string)
+                                    copiedCmds = true
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedCmds = false }
+                                } label: {
+                                    Text(copiedCmds ? t.copiedLabel : t.copyCommands)
+                                        .font(.system(size: 11.5, weight: .semibold))
+                                        .foregroundColor(.white)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 6)
+                                        .background(GlyphPalette.violet, in: Capsule())
+                                }
+                                .buttonStyle(.plain)
+                            }
+                            .padding(12)
+                            .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 12))
+                        } else {
+                            // Step 1 & Step 3 Controls + Single-app SSV controls
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack(spacing: 10) {
+                                    Button { engine.mountSSVVolume() } label: {
+                                        Text(t.mountSSVBtn)
+                                            .font(.system(size: 12.5, weight: .semibold))
+                                            .foregroundColor(GlyphPalette.obsidian)
+                                            .padding(.horizontal, 16)
+                                            .padding(.vertical, 9)
+                                            .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    Button {
+                                        engine.commitSSVSnapshotAndFlush()
+                                    } label: {
+                                        Text(t.commitSnapshotBtn)
+                                            .font(.system(size: 12.5, weight: .semibold))
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 14)
+                                            .padding(.vertical, 9)
+                                            .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(!engine.isSSVMounted || engine.isBusy)
+                                    .opacity(!engine.isSSVMounted ? 0.45 : 1.0)
+
+                                    Spacer()
+
+                                    Button {
+                                        engine.restoreAllSSVIcons()
+                                    } label: {
+                                        HStack(spacing: 5) {
+                                            Image(systemName: "arrow.uturn.backward")
+                                            Text(t.bulkRestoreSSVBtn)
+                                        }
+                                        .font(.system(size: 11.5, weight: .semibold))
+                                        .foregroundColor(GlyphPalette.rose)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(GlyphPalette.rose.opacity(0.14), in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(engine.isBusy)
+                                    .opacity(engine.isBusy ? 0.45 : 1.0)
+                                }
+
+                                HStack(spacing: 10) {
+                                    Button { pickIconImage() } label: {
+                                        HStack(spacing: 5) {
+                                            Image(systemName: "photo")
+                                            Text(t.chooseFile)
+                                        }
+                                        .font(.system(size: 12, weight: .semibold))
+                                        .foregroundColor(GlyphPalette.lilac)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(GlyphPalette.violet.opacity(0.16), in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    Button {
+                                        guard let sysApp = selectedSystemApp, let img = stagedImage else { return }
+                                        engine.replaceSSVSystemAppIcon(app: sysApp, sourceImage: img, applySquircle: engine.autoSquircle)
+                                    } label: {
+                                        Text(t.replaceSystemAppBtn)
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(!engine.isSSVMounted || selectedSystemApp == nil || stagedImage == nil || engine.isBusy)
+                                    .opacity((!engine.isSSVMounted || selectedSystemApp == nil || stagedImage == nil) ? 0.45 : 1.0)
+
+                                    Button {
+                                        guard let img = stagedImage else { return }
+                                        engine.replaceSSVFinderIcon(sourceImage: img, applySquircle: engine.autoSquircle)
+                                    } label: {
+                                        Text(t.replaceFinderBtn)
+                                            .font(.system(size: 12, weight: .semibold))
+                                            .foregroundColor(.white)
+                                            .padding(.horizontal, 12)
+                                            .padding(.vertical, 8)
+                                            .background(GlyphPalette.sky, in: RoundedRectangle(cornerRadius: 10))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .disabled(!engine.isSSVMounted || stagedImage == nil || engine.isBusy)
+                                    .opacity((!engine.isSSVMounted || stagedImage == nil) ? 0.45 : 1.0)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Bulk Icon Pack Replacement Card (macOS 27 English-named icons)
+                if engine.canUseSSV {
+                    bulkSSVCard
+                    SystemAppRemoveCard(engine: engine, t: t)
+                }
+            }
+            .padding(.bottom, 16)
+        }
+    }
+
+    private var bulkSSVCard: some View {
+        let targets = engine.allBulkTargets
+        let targetsById = Dictionary(uniqueKeysWithValues: targets.map { ($0.id, $0) })
+        let selectedCount = engine.bulkMatches.filter { $0.isSelected && $0.targetId != nil }.count
+        let matchedCount = engine.bulkMatches.filter { $0.targetId != nil }.count
+        let unmatchedCount = engine.bulkMatches.count - matchedCount
+
+        return GlyphBentoCard(accentGlow: GlyphPalette.violet, padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(t.bulkTitle)
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundColor(GlyphPalette.textPrimary)
+                        Text(t.bulkDesc)
+                            .font(.system(size: 12))
+                            .foregroundColor(GlyphPalette.textSecondary)
+                    }
+                    Spacer()
+                    Button { pickBulkIconFolder() } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "folder.badge.plus")
+                            Text(t.bulkChooseFolder)
+                        }
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(isOn: $engine.bulkApplySquircle) {
+                        Text(t.bulkSquircleToggle)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(GlyphPalette.textSecondary)
+                    }
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+
+                    if engine.bulkApplySquircle {
+                        SquircleStylePicker(
+                            selection: $engine.squircleStyle,
+                            classicLabel: t.squircleStyleClassic,
+                            tahoeLabel: t.squircleStyleTahoe
+                        )
+                    }
+                }
+
+                if engine.bulkMatches.isEmpty {
+                    VStack(spacing: 8) {
+                        Image(systemName: "square.stack.3d.up.fill")
+                            .font(.system(size: 26))
+                            .foregroundColor(GlyphPalette.lilac)
+                        Text(t.bulkDropHint)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundColor(GlyphPalette.textSecondary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 110)
+                    .background(
+                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                            .fill(isBulkDropTargeted ? GlyphPalette.violet.opacity(0.16) : GlyphPalette.surface2)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(
+                                        isBulkDropTargeted ? GlyphPalette.violet : GlyphPalette.borderBright,
+                                        style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])
+                                    )
+                            )
+                    )
+                    .onDrop(of: [.fileURL], isTargeted: $isBulkDropTargeted) { providers in
+                        handleBulkFolderDrop(providers)
+                    }
+                } else {
+                    HStack(spacing: 10) {
+                        GlyphStatusBadge(text: "\(t.bulkMatchedLabel): \(matchedCount)", color: GlyphPalette.emerald)
+                        if unmatchedCount > 0 {
+                            GlyphStatusBadge(text: "\(t.bulkUnmatchedLabel): \(unmatchedCount)", color: GlyphPalette.amber)
                         }
                         Spacer()
-                        Button { engine.refreshSIPStatus() } label: {
-                            HStack(spacing: 5) {
-                                Image(systemName: "arrow.clockwise")
-                                Text(t.recheckSIP)
+                        Button {
+                            for i in engine.bulkMatches.indices {
+                                engine.bulkMatches[i].isSelected = (engine.bulkMatches[i].targetId != nil)
                             }
-                            .font(.system(size: 11.5, weight: .semibold))
-                            .foregroundColor(GlyphPalette.textPrimary)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 7)
-                            .background(GlyphPalette.surface2, in: Capsule())
-                            .overlay(Capsule().strokeBorder(GlyphPalette.border, lineWidth: 1))
+                        } label: {
+                            Text(t.bulkSelectAll)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(GlyphPalette.lilac)
+                        }
+                        .buttonStyle(.plain)
+
+                        Button {
+                            for i in engine.bulkMatches.indices {
+                                engine.bulkMatches[i].isSelected = false
+                            }
+                        } label: {
+                            Text(t.bulkClearAll)
+                                .font(.system(size: 11, weight: .semibold))
+                                .foregroundColor(GlyphPalette.textMuted)
                         }
                         .buttonStyle(.plain)
                     }
 
-                    HStack(spacing: 10) {
-                        GlyphStatusBadge(text: "SIP: \(engine.isSIPDisabled ? "Disabled" : "Enabled")", color: engine.isSIPDisabled ? GlyphPalette.emerald : GlyphPalette.amber)
-                        GlyphStatusBadge(text: "Auth Root: \(engine.isAuthRootDisabled ? "Disabled" : "Enabled")", color: engine.isAuthRootDisabled ? GlyphPalette.emerald : GlyphPalette.amber)
-                        if engine.isSSVMounted {
-                            GlyphStatusBadge(text: t.ssvMountedBadge, color: GlyphPalette.sky)
+                    ScrollView {
+                        LazyVStack(spacing: 6) {
+                            ForEach($engine.bulkMatches) { $item in
+                                BulkIconRowView(
+                                    item: $item,
+                                    targets: targets,
+                                    targetsById: targetsById,
+                                    skipLabel: t.bulkSkipTarget
+                                )
+                            }
                         }
                     }
+                    .frame(minHeight: 180, maxHeight: 260)
 
-                    if !engine.canUseSSV {
-                        Text(t.ssvLockedDesc)
-                            .font(.system(size: 12.5))
-                            .foregroundColor(GlyphPalette.textSecondary)
-
-                        HStack {
-                            Text("csrutil disable && csrutil authenticated-root disable")
-                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                                .foregroundColor(GlyphPalette.lilac)
-                                .textSelection(.enabled)
-                            Spacer()
+                    HStack(spacing: 10) {
+                        if engine.needsRebootForSSV {
                             Button {
-                                NSPasteboard.general.clearContents()
-                                NSPasteboard.general.setString("csrutil disable\ncsrutil authenticated-root disable", forType: .string)
-                                copiedCmds = true
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { copiedCmds = false }
+                                engine.promptMacReboot()
                             } label: {
-                                Text(copiedCmds ? t.copiedLabel : t.copyCommands)
-                                    .font(.system(size: 11.5, weight: .semibold))
-                                    .foregroundColor(.white)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
-                                    .background(GlyphPalette.violet, in: Capsule())
+                                HStack(spacing: 6) {
+                                    Image(systemName: "arrow.triangle.2.circlepath")
+                                    Text(t.rebootNowBtn)
+                                }
+                                .font(.system(size: 12.5, weight: .bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 10)
+                                .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
                             }
                             .buttonStyle(.plain)
                         }
-                        .padding(12)
-                        .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 12))
-                    } else {
-                        // Active SSV Workflow (Graphical replacement for IconChanger_ConradZn.sh)
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack(spacing: 10) {
-                                Button { engine.mountSSVVolume() } label: {
-                                    Text(t.mountSSVBtn)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(GlyphPalette.obsidian)
-                                        .padding(.horizontal, 16)
-                                        .padding(.vertical, 9)
-                                        .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
+                        Spacer()
+                        Button {
+                            engine.applyBulkSSVIcons()
+                        } label: {
+                            HStack(spacing: 6) {
+                                if engine.isBusy {
+                                    ProgressView()
+                                        .controlSize(.small)
+                                } else {
+                                    Image(systemName: "sparkles")
                                 }
-                                .buttonStyle(.plain)
-
-                                Button { pickIconImage() } label: {
-                                    HStack(spacing: 5) {
-                                        Image(systemName: "photo")
-                                        Text(t.chooseFile)
-                                    }
-                                    .font(.system(size: 12.5, weight: .semibold))
-                                    .foregroundColor(GlyphPalette.lilac)
-                                    .padding(.horizontal, 14)
-                                    .padding(.vertical, 9)
-                                    .background(GlyphPalette.violet.opacity(0.16), in: RoundedRectangle(cornerRadius: 11))
-                                }
-                                .buttonStyle(.plain)
+                                Text("\(t.bulkApplyBtn) (\(selectedCount))")
                             }
-
-                            HStack(spacing: 10) {
-                                Button {
-                                    guard let sysApp = selectedSystemApp, let img = stagedImage else { return }
-                                    engine.replaceSSVSystemAppIcon(app: sysApp, sourceImage: img, applySquircle: engine.autoSquircle)
-                                } label: {
-                                    Text(t.replaceSystemAppBtn)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 9)
-                                        .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 11))
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(!engine.isSSVMounted || selectedSystemApp == nil || stagedImage == nil)
-                                .opacity((!engine.isSSVMounted || stagedImage == nil) ? 0.45 : 1.0)
-
-                                Button {
-                                    guard let img = stagedImage else { return }
-                                    engine.replaceSSVFinderIcon(sourceImage: img, applySquircle: engine.autoSquircle)
-                                } label: {
-                                    Text(t.replaceFinderBtn)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 9)
-                                        .background(GlyphPalette.sky, in: RoundedRectangle(cornerRadius: 11))
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(!engine.isSSVMounted || stagedImage == nil)
-                                .opacity((!engine.isSSVMounted || stagedImage == nil) ? 0.45 : 1.0)
-
-                                Button {
-                                    engine.commitSSVSnapshotAndFlush()
-                                } label: {
-                                    Text(t.commitSnapshotBtn)
-                                        .font(.system(size: 12.5, weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 9)
-                                        .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
-                                }
-                                .buttonStyle(.plain)
-                                .disabled(!engine.isSSVMounted)
-                                .opacity(!engine.isSSVMounted ? 0.45 : 1.0)
-                            }
+                            .font(.system(size: 13, weight: .bold))
+                            .foregroundColor(GlyphPalette.obsidian)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing), in: RoundedRectangle(cornerRadius: 11))
                         }
+                        .buttonStyle(.plain)
+                        .disabled(!engine.canUseSSV || selectedCount == 0 || engine.isBusy)
+                        .opacity((!engine.canUseSSV || selectedCount == 0 || engine.isBusy) ? 0.45 : 1.0)
                     }
                 }
             }
@@ -718,7 +921,12 @@ struct MainGlyphView: View {
                         .font(.system(size: 14.5, weight: .bold))
                         .foregroundColor(GlyphPalette.textPrimary)
 
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
+                    LazyVGrid(columns: [
+                        GridItem(.flexible(), spacing: 8),
+                        GridItem(.flexible(), spacing: 8),
+                        GridItem(.flexible(), spacing: 8),
+                        GridItem(.flexible(), spacing: 8)
+                    ], spacing: 8) {
                         ForEach(GlyphLang.allCases) { lang in
                             let sel = (engine.language == lang)
                             Button { engine.language = lang } label: {
@@ -885,6 +1093,32 @@ struct MainGlyphView: View {
         }
     }
 
+    private func pickBulkIconFolder() {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = false
+        panel.canChooseDirectories = true
+        panel.allowsMultipleSelection = false
+        if panel.runModal() == .OK, let url = panel.url {
+            engine.scanBulkIconFolder(url)
+        }
+    }
+
+    private func handleBulkFolderDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first else { return false }
+        if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
+            provider.loadItem(forTypeIdentifier: UTType.fileURL.identifier, options: nil) { item, _ in
+                if let data = item as? Data, let url = URL(dataRepresentation: data, relativeTo: nil) {
+                    var isDir: ObjCBool = false
+                    if FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue {
+                        DispatchQueue.main.async { self.engine.scanBulkIconFolder(url) }
+                    }
+                }
+            }
+            return true
+        }
+        return false
+    }
+
     private func handleDrop(_ providers: [NSItemProvider]) -> Bool {
         guard let provider = providers.first else { return false }
         if provider.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) {
@@ -897,5 +1131,271 @@ struct MainGlyphView: View {
             return true
         }
         return false
+    }
+}
+
+private struct BulkIconRowView: View {
+    @Binding var item: BulkIconMatch
+    let targets: [BulkTargetOption]
+    let targetsById: [String: BulkTargetOption]
+    let skipLabel: String
+
+    private var pickerSelection: Binding<String> {
+        Binding<String>(
+            get: { item.targetId ?? "" },
+            set: { newVal in
+                item.targetId = newVal.isEmpty ? nil : newVal
+                item.isSelected = !newVal.isEmpty
+            }
+        )
+    }
+
+    private var rowFill: Color {
+        (item.isSelected && item.targetId != nil)
+            ? GlyphPalette.violet.opacity(0.10)
+            : GlyphPalette.surface2
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Toggle("", isOn: $item.isSelected)
+                .labelsHidden()
+                .toggleStyle(.checkbox)
+                .disabled(item.targetId == nil)
+
+            if let img = NSImage(contentsOf: item.sourceURL) {
+                Image(nsImage: img)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 30, height: 30)
+                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+            }
+
+            Text(item.sourceFileName)
+                .font(.system(size: 12, weight: .medium))
+                .foregroundColor(GlyphPalette.textPrimary)
+                .lineLimit(1)
+                .frame(width: 170, alignment: .leading)
+
+            Image(systemName: "arrow.right")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundColor(item.targetId != nil ? GlyphPalette.emerald : GlyphPalette.textMuted)
+
+            if let tid = item.targetId, let opt = targetsById[tid] {
+                Image(nsImage: NSWorkspace.shared.icon(forFile: opt.targetPath))
+                    .resizable()
+                    .frame(width: 26, height: 26)
+            }
+
+            Picker("", selection: pickerSelection) {
+                Text(skipLabel).tag("")
+                ForEach(targets) { opt in
+                    Text(opt.displayName).tag(opt.id)
+                }
+            }
+            .labelsHidden()
+            .frame(maxWidth: .infinity)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(rowFill))
+    }
+}
+
+/// Multi-select SSV System App Remover card (only shown when SIP & Authenticated Root are disabled).
+private struct SystemAppRemoveCard: View {
+    @ObservedObject var engine: GlyphIconEngine
+    let t: GlyphL10n
+
+    @State private var selectedIDs: Set<String> = []
+    @State private var filterText: String = ""
+
+    private var filteredApps: [InstalledAppItem] {
+        let base = engine.removableSystemApps
+        let q = filterText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !q.isEmpty else { return base }
+        return base.filter { $0.name.localizedStandardContains(q) }
+    }
+
+    private var chosenApps: [InstalledAppItem] {
+        engine.removableSystemApps.filter { selectedIDs.contains($0.id) }
+    }
+
+    var body: some View {
+        GlyphBentoCard(accentGlow: GlyphPalette.rose, padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 7) {
+                            Image(systemName: "trash.fill")
+                                .foregroundColor(GlyphPalette.rose)
+                            Text(t.removeSysTitle)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundColor(GlyphPalette.textPrimary)
+                        }
+                        Text(t.removeSysDesc)
+                            .font(.system(size: 12))
+                            .foregroundColor(GlyphPalette.textSecondary)
+                    }
+                    Spacer()
+                }
+
+                HStack(spacing: 8) {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundColor(GlyphPalette.textMuted)
+                    TextField(t.searchApps, text: $filterText)
+                        .textFieldStyle(.plain)
+                        .font(.system(size: 12))
+                        .foregroundColor(GlyphPalette.textPrimary)
+                    if !selectedIDs.isEmpty {
+                        Button(t.bulkClearAll) {
+                            selectedIDs.removeAll()
+                        }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(GlyphPalette.rose)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(GlyphPalette.border, lineWidth: 1))
+
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
+                        ForEach(filteredApps) { app in
+                            let isPicked = selectedIDs.contains(app.id)
+                            Button {
+                                if isPicked {
+                                    selectedIDs.remove(app.id)
+                                } else {
+                                    selectedIDs.insert(app.id)
+                                }
+                            } label: {
+                                HStack(spacing: 8) {
+                                    Image(systemName: isPicked ? "checkmark.circle.fill" : "circle")
+                                        .font(.system(size: 14))
+                                        .foregroundColor(isPicked ? GlyphPalette.rose : GlyphPalette.textMuted)
+                                    Image(nsImage: NSWorkspace.shared.icon(forFile: app.url.path))
+                                        .resizable()
+                                        .frame(width: 22, height: 22)
+                                    Text(app.name)
+                                        .font(.system(size: 11.5, weight: isPicked ? .semibold : .medium))
+                                        .foregroundColor(isPicked ? .white : GlyphPalette.textPrimary)
+                                        .lineLimit(1)
+                                    Spacer(minLength: 0)
+                                }
+                                .padding(.horizontal, 9)
+                                .padding(.vertical, 6)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .fill(isPicked ? GlyphPalette.rose.opacity(0.18) : GlyphPalette.surface2)
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                        .strokeBorder(isPicked ? GlyphPalette.rose.opacity(0.55) : GlyphPalette.border, lineWidth: 1)
+                                )
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .frame(minHeight: 150, maxHeight: 210)
+
+                HStack(spacing: 10) {
+                    if engine.needsRebootForSSV {
+                        Button {
+                            engine.promptMacReboot()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.triangle.2.circlepath")
+                                Text(t.rebootNowBtn)
+                            }
+                            .font(.system(size: 12.5, weight: .bold))
+                            .foregroundColor(.white)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 9)
+                            .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 10))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Spacer()
+                    Button {
+                        confirmAndDelete()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "trash.fill")
+                            Text("\(t.removeSysBtn) (\(chosenApps.count))")
+                        }
+                        .font(.system(size: 12.5, weight: .bold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 9)
+                        .background(GlyphPalette.rose, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(chosenApps.isEmpty || engine.isBusy)
+                    .opacity((chosenApps.isEmpty || engine.isBusy) ? 0.45 : 1.0)
+                }
+            }
+        }
+    }
+
+    private func confirmAndDelete() {
+        let targets = chosenApps
+        guard !targets.isEmpty else { return }
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = t.removeSysConfirmTitle
+        let names = targets.map { "• \($0.name).app" }.joined(separator: "\n")
+        alert.informativeText = "\(t.removeSysConfirmMsg)\n\n\(names)"
+        alert.addButton(withTitle: t.deleteConfirmBtn)
+        alert.addButton(withTitle: t.cancelBtn)
+        if alert.runModal() == .alertFirstButtonReturn {
+            selectedIDs.removeAll()
+            engine.removeSSVSystemApps(targets)
+        }
+    }
+}
+
+/// Sleek two-option segmented selector for Classic (macOS 11–15) vs macOS 26/27 (Rounded Liquid Glass) squircle mask.
+private struct SquircleStylePicker: View {
+    @Binding var selection: SquircleStyle
+    let classicLabel: String
+    let tahoeLabel: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            styleButton(.classic, label: classicLabel, cornerRadius: 3.5)
+            styleButton(.macOS26, label: tahoeLabel, cornerRadius: 6.0)
+        }
+    }
+
+    private func styleButton(_ style: SquircleStyle, label: String, cornerRadius: CGFloat) -> some View {
+        let active = (selection == style)
+        let fg: Color = active ? GlyphPalette.obsidian : GlyphPalette.textSecondary
+        let bg: Color = active ? GlyphPalette.lilac : GlyphPalette.surface
+        let border: Color = active ? GlyphPalette.lilac : GlyphPalette.border
+
+        return Button {
+            selection = style
+        } label: {
+            HStack(spacing: 7) {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(fg, lineWidth: 1.5)
+                    .frame(width: 14, height: 14)
+                Text(label)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(fg)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 6.5)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(bg))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(border, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 }

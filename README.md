@@ -69,7 +69,8 @@ Successor to *MOIC-macOS-Icon-Changer*, Glyph adapts automatically to your syste
 
 - **Auto macOS Squircle** — Frames any `PNG`, `ICNS`, `JPG`, `TIFF`, or `SVG` into Apple's `824/1024` HIG geometry with subtle elevation shadow.
 - **SIP-Safe Dock Launchers** — Generates lightweight `.app` wrappers in `~/Applications/Glyph Launchers/` for Safari, Notes, Mail, Messages, and other Apple apps without disabling SIP.
-- **SSV System Tooling** — Live `csrutil` checks, copyable Recovery commands, clean mount at `/tmp/glyph_mount`, automatic backups, and `bless --create-snapshot` + IconServices flush.
+- **Bulk Icon Pack Replace (SSV)** — Drop or select a folder of English-named icons (e.g. a macOS 27 icon pack) to automatically match `/System/Applications`, `/System/Applications/Utilities`, Safari, Finder, and `/Applications`, review/tweak matches, and apply the entire batch in a single admin prompt.
+- **SSV System Tooling** — Live `csrutil` checks, copyable Recovery commands, clean mount at `/tmp/glyph_mount`, Sequoia `Assets.car`-safe custom icons without breaking app signatures, automatic backups, and `bless --create-snapshot` + IconServices flush.
 - **Compact & localized** — Standalone SwiftUI/AppKit binary (~2 MB, no background daemon) in `EN`, `CS`, `SK`, `DE`, `ES`, and `IT`.
 
 ---

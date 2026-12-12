@@ -2,6 +2,159 @@ import AppKit
 import Foundation
 import SwiftUI
 
+if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--apply-ssv-batch" {
+    let manifestURL = URL(fileURLWithPath: CommandLine.arguments[2])
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+
+    do {
+        let data = try Data(contentsOf: manifestURL)
+        let job = try JSONDecoder().decode(SSVBatchJob.self, from: data)
+        let fm = FileManager.default
+        try? fm.createDirectory(atPath: job.backupDir, withIntermediateDirectories: true)
+
+        var okCount = 0
+        var failNames: [String] = []
+
+        for item in job.items {
+            guard let img = NSImage(contentsOfFile: item.renderedPNGPath) else {
+                failNames.append(URL(fileURLWithPath: item.targetPath).lastPathComponent)
+                continue
+            }
+
+            if item.kind == BulkTargetKind.ssvFinder.rawValue {
+                let dockRes = "\(job.ssvMountPath)/System/Library/CoreServices/Dock.app/Contents/Resources"
+                let f1Dest = "\(dockRes)/finder.png"
+                let f2Dest = "\(dockRes)/finder@2x.png"
+                let f1Bak = "\(job.backupDir)/finder.png"
+                let f2Bak = "\(job.backupDir)/finder@2x.png"
+                if fm.fileExists(atPath: f1Dest) && !fm.fileExists(atPath: f1Bak) {
+                    try? fm.copyItem(atPath: f1Dest, toPath: f1Bak)
+                }
+                if fm.fileExists(atPath: f2Dest) && !fm.fileExists(atPath: f2Bak) {
+                    try? fm.copyItem(atPath: f2Dest, toPath: f2Bak)
+                }
+                var finderOK = true
+                if let p1 = item.finder1xPNGPath {
+                    do {
+                        let pngData = try Data(contentsOf: URL(fileURLWithPath: p1))
+                        try? fm.removeItem(atPath: f1Dest)
+                        try pngData.write(to: URL(fileURLWithPath: f1Dest), options: .atomic)
+                        let written = (try? fm.attributesOfItem(atPath: f1Dest)[.size] as? NSNumber)?.intValue ?? 0
+                        if written != pngData.count { finderOK = false }
+                    } catch { finderOK = false }
+                }
+                if let p2 = item.finder2xPNGPath {
+                    do {
+                        let pngData = try Data(contentsOf: URL(fileURLWithPath: p2))
+                        try? fm.removeItem(atPath: f2Dest)
+                        try pngData.write(to: URL(fileURLWithPath: f2Dest), options: .atomic)
+                        let written = (try? fm.attributesOfItem(atPath: f2Dest)[.size] as? NSNumber)?.intValue ?? 0
+                        if written != pngData.count { finderOK = false }
+                    } catch { finderOK = false }
+                }
+                let mountedFinderApp = "\(job.ssvMountPath)/System/Library/CoreServices/Finder.app"
+                if fm.fileExists(atPath: mountedFinderApp) {
+                    _ = NSWorkspace.shared.setIcon(img, forFile: mountedFinderApp, options: [])
+                }
+                if finderOK { okCount += 1 } else { failNames.append("Finder") }
+            } else if item.kind == BulkTargetKind.ssvSystemApp.rawValue {
+                let mountedApp = "\(job.ssvMountPath)\(item.targetPath)"
+                if fm.fileExists(atPath: mountedApp) {
+                    let ok = NSWorkspace.shared.setIcon(img, forFile: mountedApp, options: [])
+                    let iconFile = "\(mountedApp)/Icon\r"
+                    let rsrcFile = "\(iconFile)/..namedfork/rsrc"
+                    let rsrcSize = (try? fm.attributesOfItem(atPath: rsrcFile)[.size] as? NSNumber)?.intValue ?? 0
+                    if ok && fm.fileExists(atPath: iconFile) && rsrcSize > 0 {
+                        try? fm.setAttributes([.modificationDate: Date()], ofItemAtPath: mountedApp)
+                        okCount += 1
+                    } else {
+                        failNames.append(URL(fileURLWithPath: item.targetPath).lastPathComponent)
+                    }
+                } else {
+                    failNames.append(URL(fileURLWithPath: item.targetPath).lastPathComponent)
+                }
+            } else {
+                // User app or /Applications/Safari.app
+                var target = item.targetPath
+                var ok = NSWorkspace.shared.setIcon(img, forFile: target, options: [])
+                if !ok {
+                    // Fallback: if symlink (e.g. Safari -> Cryptex), try resolved path
+                    let resolved = URL(fileURLWithPath: item.targetPath).resolvingSymlinksInPath().path
+                    if resolved != item.targetPath {
+                        target = resolved
+                        ok = NSWorkspace.shared.setIcon(img, forFile: resolved, options: [])
+                    }
+                }
+                let iconFile = "\(target)/Icon\r"
+                let rsrcFile = "\(iconFile)/..namedfork/rsrc"
+                let rsrcSize = (try? fm.attributesOfItem(atPath: rsrcFile)[.size] as? NSNumber)?.intValue ?? 0
+                if ok && fm.fileExists(atPath: iconFile) && rsrcSize > 0 {
+                    try? fm.setAttributes([.modificationDate: Date()], ofItemAtPath: target)
+                    okCount += 1
+                } else {
+                    let name = URL(fileURLWithPath: item.targetPath).lastPathComponent
+                    if name == "Safari.app" {
+                        failNames.append("Safari (Cryptex read-only)")
+                    } else {
+                        failNames.append(name)
+                    }
+                }
+            }
+        }
+
+        if failNames.isEmpty {
+            print("\(okCount)/\(job.items.count) icons replaced")
+            exit(0)
+        } else {
+            print("\(okCount)/\(job.items.count) replaced (skipped: \(failNames.joined(separator: ", ")))")
+            exit(okCount > 0 ? 0 : 1)
+        }
+    } catch {
+        fputs("Batch failed: \(error.localizedDescription)\n", stderr)
+        exit(1)
+    }
+}
+
+if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--restore-ssv-batch" {
+    let manifestURL = URL(fileURLWithPath: CommandLine.arguments[2])
+    let app = NSApplication.shared
+    app.setActivationPolicy(.prohibited)
+
+    do {
+        let data = try Data(contentsOf: manifestURL)
+        let job = try JSONDecoder().decode(SSVRestoreJob.self, from: data)
+        let fm = FileManager.default
+        var restored = 0
+
+        for rel in job.appPaths {
+            let mountedApp = "\(job.ssvMountPath)\(rel)"
+            if fm.fileExists(atPath: mountedApp) {
+                if NSWorkspace.shared.setIcon(nil, forFile: mountedApp, options: []) {
+                    restored += 1
+                }
+            }
+        }
+        // Restore Finder Dock PNGs from backup if present
+        let dockRes = "\(job.ssvMountPath)/System/Library/CoreServices/Dock.app/Contents/Resources"
+        let f1Bak = "\(job.backupDir)/finder.png"
+        let f2Bak = "\(job.backupDir)/finder@2x.png"
+        if fm.fileExists(atPath: f1Bak) {
+            try? fm.removeItem(atPath: "\(dockRes)/finder.png")
+            try? fm.copyItem(atPath: f1Bak, toPath: "\(dockRes)/finder.png")
+        }
+        if fm.fileExists(atPath: f2Bak) {
+            try? fm.removeItem(atPath: "\(dockRes)/finder@2x.png")
+            try? fm.copyItem(atPath: f2Bak, toPath: "\(dockRes)/finder@2x.png")
+        }
+        print("Restored \(restored) system icons")
+        exit(0)
+    } catch {
+        fputs("Restore failed: \(error.localizedDescription)\n", stderr)
+        exit(1)
+    }
+}
+
 if CommandLine.arguments.count >= 3 && CommandLine.arguments[1] == "--render-icons" {
     let outDir = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
     let iconsetDir = outDir.appendingPathComponent("AppIcon.iconset", isDirectory: true)

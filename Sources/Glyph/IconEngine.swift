@@ -1,6 +1,14 @@
 import Foundation
 import AppKit
 import CoreGraphics
+import SwiftUI
+
+enum SquircleStyle: String, CaseIterable, Identifiable {
+    case classic = "classic"
+    case macOS26 = "macos26"
+
+    var id: String { rawValue }
+}
 
 struct InstalledAppItem: Identifiable, Hashable {
     let id: String
@@ -17,6 +25,46 @@ struct BackupRecord: Codable, Identifiable {
     let timestamp: Date
 }
 
+enum BulkTargetKind: String, Codable, Hashable {
+    case ssvSystemApp
+    case ssvFinder
+    case userApp
+}
+
+struct BulkTargetOption: Identifiable, Hashable {
+    let id: String          // path or "finder"
+    let displayName: String
+    let targetPath: String  // original path like "/System/Applications/Notes.app" or "/System/Library/CoreServices/Finder.app"
+    let kind: BulkTargetKind
+}
+
+struct BulkIconMatch: Identifiable {
+    let id: UUID = UUID()
+    let sourceURL: URL
+    let sourceFileName: String
+    var targetId: String?   // matches BulkTargetOption.id, nil = Skip
+    var isSelected: Bool
+}
+
+struct SSVBatchJob: Codable {
+    struct Item: Codable {
+        let kind: String          // "ssvSystemApp", "ssvFinder", "userApp"
+        let targetPath: String    // e.g. "/System/Applications/Notes.app"
+        let renderedPNGPath: String
+        let finder1xPNGPath: String?
+        let finder2xPNGPath: String?
+    }
+    let ssvMountPath: String
+    let backupDir: String
+    let items: [Item]
+}
+
+struct SSVRestoreJob: Codable {
+    let ssvMountPath: String
+    let backupDir: String
+    let appPaths: [String]
+}
+
 /// Core macOS icon customization engine supporting BOTH:
 /// 1. Full SIP-Enabled Mode: /Applications, folders, drives (NSWorkspace.setIcon) + SIP-safe Dock Launchers for Apple System Apps
 /// 2. SSV System Mode (when SIP & Authenticated Root are disabled): mounts SSV, replaces /System/Applications & Finder Dock icons, blesses snapshot
@@ -25,14 +73,23 @@ final class GlyphIconEngine: ObservableObject {
         didSet { UserDefaults.standard.set(language.rawValue, forKey: "Glyph.language") }
     }
     @Published var autoSquircle: Bool = true
+    @Published var squircleStyle: SquircleStyle {
+        didSet { UserDefaults.standard.set(squircleStyle.rawValue, forKey: "Glyph.squircleStyle") }
+    }
     @Published var userApps: [InstalledAppItem] = []
     @Published var systemApps: [InstalledAppItem] = []
     @Published var backups: [BackupRecord] = []
+
+    // Bulk Icon Pack state
+    @Published var bulkFolderURL: URL? = nil
+    @Published var bulkMatches: [BulkIconMatch] = []
+    @Published var bulkApplySquircle: Bool = false
 
     // SIP / SSV state
     @Published var isSIPDisabled: Bool = false
     @Published var isAuthRootDisabled: Bool = false
     @Published var isSSVMounted: Bool = false
+    @Published var needsRebootForSSV: Bool = false
     @Published var sipStatusText: String = ""
     @Published var authRootStatusText: String = ""
 
@@ -70,6 +127,12 @@ final class GlyphIconEngine: ObservableObject {
             self.language = parsed
         } else {
             self.language = GlyphLang.defaultForSystem
+        }
+        if let savedStyle = UserDefaults.standard.string(forKey: "Glyph.squircleStyle"),
+           let parsedStyle = SquircleStyle(rawValue: savedStyle) {
+            self.squircleStyle = parsedStyle
+        } else {
+            self.squircleStyle = .macOS26
         }
         loadBackups()
         refreshSIPStatus()
@@ -139,10 +202,22 @@ final class GlyphIconEngine: ObservableObject {
 
     // MARK: - Squircle Icon Processor
 
-    /// Renders any input image into a crisp 1024×1024 macOS Tahoe squircle with HIG padding & subtle glass shadow.
-    func prepareIconImage(_ source: NSImage, applySquircle: Bool) -> NSImage {
+    /// Builds Apple's genuine continuous squircle (straight flat sides + G2 continuous corners):
+    /// - Classic (macOS 11–15): 22.4% continuous corner radius (Apple Big Sur–Sequoia HIG 184.5/824)
+    /// - macOS 26/27 (Rounded): 26.8% continuous corner radius (Apple macOS 26 Tahoe / 27 Icon Composer)
+    private func squirclePath(in tileRect: CGRect, style: SquircleStyle) -> CGPath {
+        let ratio: CGFloat = (style == .macOS26) ? 0.268 : 0.224
+        let radius = tileRect.width * ratio
+        return RoundedRectangle(cornerRadius: radius, style: .continuous)
+            .path(in: tileRect)
+            .cgPath
+    }
+
+    /// Renders any input image into a crisp 1024×1024 Apple continuous squircle with HIG 824/1024 padding & clean shadow.
+    func prepareIconImage(_ source: NSImage, applySquircle: Bool, style: SquircleStyle? = nil) -> NSImage {
         let size: CGFloat = 1024
         guard applySquircle else { return source }
+        let chosenStyle = style ?? self.squircleStyle
 
         return NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
@@ -151,24 +226,25 @@ final class GlyphIconEngine: ObservableObject {
             ctx.setShouldAntialias(true)
             ctx.interpolationQuality = .high
 
-            let inset = rect.width * 0.0975
+            // Exact Apple HIG 824×824 tile inside 1024×1024 canvas
+            let inset = rect.width * 0.09765625
             let tileRect = rect.insetBy(dx: inset, dy: inset)
-            let radius = tileRect.width * 0.225
-            let path = CGPath(roundedRect: tileRect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+            let path = self.squirclePath(in: tileRect, style: chosenStyle)
+            let shadowPath = self.squirclePath(in: tileRect.insetBy(dx: 1.5, dy: 1.5), style: chosenStyle)
 
-            // Soft macOS drop shadow
+            // Clean macOS drop shadow kept well inside the 100px canvas margin (zero clipped dark box on dark Dock!)
             ctx.saveGState()
             ctx.setShadow(
-                offset: CGSize(width: 0, height: -rect.width * 0.018),
-                blur: rect.width * 0.036,
-                color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.36])!
+                offset: CGSize(width: 0, height: -rect.width * 0.011),
+                blur: rect.width * 0.018,
+                color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.28])!
             )
-            ctx.addPath(path)
-            ctx.setFillColor(CGColor(colorSpace: cs, components: [0.05, 0.05, 0.08, 1.0])!)
+            ctx.addPath(shadowPath)
+            ctx.setFillColor(CGColor(colorSpace: cs, components: [0, 0, 0, 1.0])!)
             ctx.fillPath()
             ctx.restoreGState()
 
-            // Aspect-fill source image clipped inside squircle
+            // Aspect-fill source image clipped inside Apple's continuous squircle
             ctx.saveGState()
             ctx.addPath(path)
             ctx.clip()
@@ -187,11 +263,34 @@ final class GlyphIconEngine: ObservableObject {
                 source.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
             }
 
-            // Subtle Liquid Glass inner rim
-            ctx.addPath(path)
-            ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 0.22])!)
-            ctx.setLineWidth(14.0)
-            ctx.strokePath()
+            if chosenStyle == .macOS26 {
+                // Subtle macOS 26/27 Liquid Glass specular bevel rim
+                ctx.beginTransparencyLayer(in: tileRect, auxiliaryInfo: nil)
+                ctx.addPath(path)
+                ctx.setLineWidth(14.0)
+                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
+                ctx.strokePath()
+                ctx.setBlendMode(.sourceIn)
+                let rimCols = [
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.42])!,
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.10])!,
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.24])!
+                ] as CFArray
+                let rimGrad = CGGradient(colorsSpace: cs, colors: rimCols, locations: [0.0, 0.52, 1.0])!
+                ctx.drawLinearGradient(
+                    rimGrad,
+                    start: CGPoint(x: tileRect.minX, y: tileRect.maxY),
+                    end: CGPoint(x: tileRect.maxX, y: tileRect.minY),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                )
+                ctx.endTransparencyLayer()
+            } else {
+                // Classic subtle inner rim
+                ctx.addPath(path)
+                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 0.18])!)
+                ctx.setLineWidth(10.0)
+                ctx.strokePath()
+            }
             ctx.restoreGState()
             return true
         }
@@ -342,31 +441,483 @@ final class GlyphIconEngine: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             do {
+                let stageDir = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_ssv_one_\(UUID().uuidString)", isDirectory: true)
+                try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
                 let finalImg = self.prepareIconImage(sourceImage, applySquircle: applySquircle)
-                let tmpICNS = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_ssv_\(UUID().uuidString).icns")
-                try self.writeICNS(from: finalImg, to: tmpICNS)
+                let pngURL = stageDir.appendingPathComponent("icon.png")
+                try self.writePNG(from: finalImg, size: 1024, to: pngURL)
 
-                let relPath = app.url.path
-                let mountedApp = "\(self.ssvMountPath)\(relPath)"
                 let backupDir = self.supportDir.appendingPathComponent("SSVBackups", isDirectory: true).path
-                let cmd = """
-                mkdir -p '\(backupDir)' && \
-                ICON_NAME=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' '\(mountedApp)/Contents/Info.plist' 2>/dev/null || echo 'AppIcon') && \
-                case "$ICON_NAME" in *.icns) ;; *) ICON_NAME="${ICON_NAME}.icns" ;; esac && \
-                TARGET="\(mountedApp)/Contents/Resources/$ICON_NAME" && \
-                if [ -f "$TARGET" ] && [ ! -f "\(backupDir)/\(app.name).icns" ]; then cp "$TARGET" "\(backupDir)/\(app.name).icns"; fi && \
-                cp '\(tmpICNS.path)' "$TARGET" && \
-                rm -f '\(tmpICNS.path)'
-                """
-                let (ok, err) = Self.runAdminShell(cmd)
+                let job = SSVBatchJob(
+                    ssvMountPath: self.ssvMountPath,
+                    backupDir: backupDir,
+                    items: [
+                        SSVBatchJob.Item(
+                            kind: BulkTargetKind.ssvSystemApp.rawValue,
+                            targetPath: app.url.path,
+                            renderedPNGPath: pngURL.path,
+                            finder1xPNGPath: nil,
+                            finder2xPNGPath: nil
+                        )
+                    ]
+                )
+                let manifestURL = stageDir.appendingPathComponent("batch.json")
+                try JSONEncoder().encode(job).write(to: manifestURL)
+                let exePath = Bundle.main.executablePath ?? ProcessInfo.processInfo.arguments[0]
+                let (ok, out) = Self.runAdminShell("'\(exePath)' --apply-ssv-batch '\(manifestURL.path)'; rc=$?; rm -rf '\(stageDir.path)'; exit $rc")
                 DispatchQueue.main.async {
                     self.isBusy = false
-                    self.setFeedback(ok ? "✓ \(app.name) SSV icon replaced (commit snapshot to persist)" : "SSV error: \(err)", isError: !ok)
+                    self.setFeedback(ok ? "✓ \(app.name) SSV icon replaced (commit snapshot to persist)" : "SSV error: \(out)", isError: !ok)
                 }
             } catch {
                 DispatchQueue.main.async {
                     self.isBusy = false
-                    self.setFeedback("ICNS error: \(error.localizedDescription)", isError: true)
+                    self.setFeedback("Icon error: \(error.localizedDescription)", isError: true)
+                }
+            }
+        }
+    }
+
+    // MARK: - Mode 2B: Bulk SSV & App Icon Pack Replacement
+
+    var allBulkTargets: [BulkTargetOption] {
+        var opts: [BulkTargetOption] = [
+            BulkTargetOption(
+                id: "finder",
+                displayName: "Finder (Dock + System)",
+                targetPath: "/System/Library/CoreServices/Finder.app",
+                kind: .ssvFinder
+            )
+        ]
+        // Include Safari if present in /Applications (symlink to Cryptex on Sequoia)
+        let safariPath = "/Applications/Safari.app"
+        if FileManager.default.fileExists(atPath: safariPath) {
+            opts.append(BulkTargetOption(
+                id: safariPath,
+                displayName: "Safari (System)",
+                targetPath: safariPath,
+                kind: .userApp
+            ))
+        }
+        for app in systemApps {
+            opts.append(BulkTargetOption(
+                id: app.url.path,
+                displayName: "\(app.name) (System)",
+                targetPath: app.url.path,
+                kind: .ssvSystemApp
+            ))
+        }
+        for app in userApps where app.url.path != safariPath {
+            opts.append(BulkTargetOption(
+                id: app.url.path,
+                displayName: app.name,
+                targetPath: app.url.path,
+                kind: .userApp
+            ))
+        }
+        return opts
+    }
+
+    private static func normalizeIconKey(_ raw: String) -> String {
+        var s = raw.lowercased()
+        // Strip common icon-pack suffixes/prefixes
+        let noise = [
+            "macos27", "macos26", "macos15", "macos", "tahoe", "sequoia", "sonoma",
+            "liquidglass", "liquid_glass", "liquid-glass", "glass", "icon",
+            "1024x1024", "512x512", "256x256", "1024", "512", "@2x", "2x",
+            "dark", "light", "alt", "new", "apple"
+        ]
+        for n in noise {
+            s = s.replacingOccurrences(of: "_\(n)", with: "")
+            s = s.replacingOccurrences(of: "-\(n)", with: "")
+            s = s.replacingOccurrences(of: " \(n)", with: "")
+            if s.hasPrefix("\(n)_") || s.hasPrefix("\(n)-") || s.hasPrefix("\(n) ") {
+                s = String(s.dropFirst(n.count + 1))
+            }
+        }
+        return s.filter { $0.isLetter || $0.isNumber }
+    }
+
+    private static let englishAliases: [String: String] = [
+        "settings": "systemsettings",
+        "preferences": "systemsettings",
+        "systempreferences": "systemsettings",
+        "systemsettings": "systemsettings",
+        "sysprefs": "systemsettings",
+        "appstore": "appstore",
+        "activitymonitor": "activitymonitor",
+        "audiomidi": "audiomidisetup",
+        "audiomidisetup": "audiomidisetup",
+        "airport": "airportutility",
+        "airportutility": "airportutility",
+        "bluetooth": "bluetoothfileexchange",
+        "bluetoothfileexchange": "bluetoothfileexchange",
+        "colorsync": "colorsyncutility",
+        "colorsyncutility": "colorsyncutility",
+        "digitalcolormeter": "digitalcolormeter",
+        "colormeter": "digitalcolormeter",
+        "diskutility": "diskutility",
+        "findmy": "findmy",
+        "fontbook": "fontbook",
+        "imagecapture": "imagecapture",
+        "imageplayground": "imageplayground",
+        "iphonemirroring": "iphonemirroring",
+        "keychain": "keychainaccess",
+        "keychainaccess": "keychainaccess",
+        "migrationassistant": "migrationassistant",
+        "missioncontrol": "missioncontrol",
+        "photobooth": "photobooth",
+        "printcenter": "printcenter",
+        "quicktime": "quicktimeplayer",
+        "quicktimeplayer": "quicktimeplayer",
+        "screensharing": "screensharing",
+        "scripteditor": "scripteditor",
+        "systeminfo": "systeminformation",
+        "systeminformation": "systeminformation",
+        "timemachine": "timemachine",
+        "videos": "tv",
+        "appletv": "tv",
+        "tv": "tv",
+        "voicememos": "voicememos",
+        "voiceover": "voiceoverutility",
+        "voiceoverutility": "voiceoverutility",
+        "finder": "finder",
+        "safari": "safari",
+        "imessage": "messages",
+        "messages": "messages",
+        "facetime": "facetime",
+        "calendar": "calendar",
+        "ical": "calendar",
+        "reminders": "reminders",
+        "notes": "notes",
+        "mail": "mail",
+        "maps": "maps",
+        "photos": "photos",
+        "music": "music",
+        "applemusic": "music",
+        "podcasts": "podcasts",
+        "books": "books",
+        "ibooks": "books",
+        "calculator": "calculator",
+        "clock": "clock",
+        "contacts": "contacts",
+        "dictionary": "dictionary",
+        "freeform": "freeform",
+        "home": "home",
+        "news": "news",
+        "passwords": "passwords",
+        "preview": "preview",
+        "shortcuts": "shortcuts",
+        "siri": "siri",
+        "stickies": "stickies",
+        "stocks": "stocks",
+        "textedit": "textedit",
+        "tips": "tips",
+        "weather": "weather",
+        "automator": "automator",
+        "chess": "chess",
+        "console": "console",
+        "grapher": "grapher",
+        "launchpad": "launchpad",
+        "screenshot": "screenshot",
+        "terminal": "terminal"
+    ]
+
+    func scanBulkIconFolder(_ folderURL: URL) {
+        let fm = FileManager.default
+        let validExts: Set<String> = ["png", "icns", "jpg", "jpeg", "tiff", "tif", "svg", "webp", "heic"]
+        var files: [URL] = []
+
+        if let enumerator = fm.enumerator(
+            at: folderURL,
+            includingPropertiesForKeys: [.isRegularFileKey, .isDirectoryKey],
+            options: [.skipsHiddenFiles, .skipsPackageDescendants]
+        ) {
+            for case let url as URL in enumerator {
+                let depth = url.pathComponents.count - folderURL.pathComponents.count
+                if depth > 2 {
+                    enumerator.skipDescendants()
+                    continue
+                }
+                if validExts.contains(url.pathExtension.lowercased()) {
+                    files.append(url)
+                }
+            }
+        }
+        files.sort { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+
+        // Build lookup map of normalized target names -> BulkTargetOption
+        let targets = allBulkTargets
+        var lookup: [String: BulkTargetOption] = [:]
+        // Prioritize system apps & Finder first
+        for opt in targets where opt.kind != .userApp {
+            let cleanName = opt.id == "finder"
+                ? "finder"
+                : URL(fileURLWithPath: opt.targetPath).deletingPathExtension().lastPathComponent
+            let norm = Self.normalizeIconKey(cleanName)
+            lookup[norm] = opt
+        }
+        // Fallback to user apps
+        for opt in targets where opt.kind == .userApp {
+            let cleanName = URL(fileURLWithPath: opt.targetPath).deletingPathExtension().lastPathComponent
+            let norm = Self.normalizeIconKey(cleanName)
+            if lookup[norm] == nil {
+                lookup[norm] = opt
+            }
+        }
+
+        var usedTargets: Set<String> = []
+        var matches: [BulkIconMatch] = []
+        for file in files {
+            let stem = file.deletingPathExtension().lastPathComponent
+            let rawNorm = Self.normalizeIconKey(stem)
+            let canonical = Self.englishAliases[rawNorm] ?? rawNorm
+            var matched = lookup[canonical] ?? lookup[rawNorm]
+
+            // Partial prefix/contains fallback only for unambiguous system apps if exact failed
+            if matched == nil && canonical.count >= 4 {
+                if let exactKey = lookup.keys.first(where: { $0 == canonical }) {
+                    matched = lookup[exactKey]
+                }
+            }
+
+            let targetId: String?
+            let autoSelect: Bool
+            if let m = matched, !usedTargets.contains(m.id) {
+                targetId = m.id
+                autoSelect = true
+                usedTargets.insert(m.id)
+            } else if let m = matched {
+                // Duplicate file for same app: show matched target but unchecked so user decides
+                targetId = m.id
+                autoSelect = false
+            } else {
+                targetId = nil
+                autoSelect = false
+            }
+
+            matches.append(BulkIconMatch(
+                sourceURL: file,
+                sourceFileName: file.lastPathComponent,
+                targetId: targetId,
+                isSelected: autoSelect
+            ))
+        }
+
+        // Put matched items at top for quick review
+        matches.sort { a, b in
+            if a.isSelected != b.isSelected { return a.isSelected && !b.isSelected }
+            if (a.targetId != nil) != (b.targetId != nil) { return a.targetId != nil }
+            return a.sourceFileName.localizedCaseInsensitiveCompare(b.sourceFileName) == .orderedAscending
+        }
+
+        self.bulkFolderURL = folderURL
+        self.bulkMatches = matches
+        let matchedCount = matches.filter { $0.targetId != nil && $0.isSelected }.count
+        setFeedback("✓ \(folderURL.lastPathComponent): \(matchedCount)/\(matches.count) \(l10n.bulkMatchedLabel.lowercased())", isError: false)
+    }
+
+    func applyBulkSSVIcons() {
+        let targetsById = Dictionary(uniqueKeysWithValues: allBulkTargets.map { ($0.id, $0) })
+        let chosen = bulkMatches.compactMap { m -> (BulkIconMatch, BulkTargetOption)? in
+            guard m.isSelected, let tid = m.targetId, let opt = targetsById[tid] else { return nil }
+            return (m, opt)
+        }
+        guard !chosen.isEmpty else {
+            setFeedback("No icons selected.", isError: true)
+            return
+        }
+        let needsSSV = chosen.contains { $0.1.kind == .ssvSystemApp || $0.1.kind == .ssvFinder }
+        if needsSSV && !canUseSSV {
+            setFeedback("Disable SIP & Authenticated Root in Recovery Mode first.", isError: true)
+            return
+        }
+
+        isBusy = true
+        let applySquircle = bulkApplySquircle
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            do {
+                let stageDir = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_bulk_\(UUID().uuidString)", isDirectory: true)
+                try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
+
+                var batchItems: [SSVBatchJob.Item] = []
+                for (idx, pair) in chosen.enumerated() {
+                    let (match, target) = pair
+                    guard let srcImg = NSImage(contentsOf: match.sourceURL) else { continue }
+                    let finalImg = self.prepareIconImage(srcImg, applySquircle: applySquircle)
+                    let pngURL = stageDir.appendingPathComponent("icon_\(idx).png")
+                    try self.writePNG(from: finalImg, size: 1024, to: pngURL)
+
+                    var f1x: String? = nil
+                    var f2x: String? = nil
+                    if target.kind == .ssvFinder {
+                        let u1 = stageDir.appendingPathComponent("finder_1x.png")
+                        let u2 = stageDir.appendingPathComponent("finder_2x.png")
+                        try self.writePNG(from: finalImg, size: 128, to: u1)
+                        try self.writePNG(from: finalImg, size: 256, to: u2)
+                        f1x = u1.path
+                        f2x = u2.path
+                    }
+
+                    batchItems.append(SSVBatchJob.Item(
+                        kind: target.kind.rawValue,
+                        targetPath: target.targetPath,
+                        renderedPNGPath: pngURL.path,
+                        finder1xPNGPath: f1x,
+                        finder2xPNGPath: f2x
+                    ))
+                }
+
+                let backupDir = self.supportDir.appendingPathComponent("SSVBackups", isDirectory: true).path
+                let job = SSVBatchJob(
+                    ssvMountPath: self.ssvMountPath,
+                    backupDir: backupDir,
+                    items: batchItems
+                )
+                let manifestURL = stageDir.appendingPathComponent("batch.json")
+                try JSONEncoder().encode(job).write(to: manifestURL)
+
+                let exePath = Bundle.main.executablePath ?? ProcessInfo.processInfo.arguments[0]
+                let scriptURL = stageDir.appendingPathComponent("run_bulk.sh")
+                let mountSection = needsSSV ? """
+                if [ ! -d '\(self.ssvMountPath)/System/Applications' ]; then
+                    mkdir -p '\(self.ssvMountPath)' || exit 1
+                    ROOT_DEV=$(mount | head -n 1 | sed -E 's|^(/dev/disk[0-9]+s[0-9]+).*|\\1|')
+                    mount -o nobrowse -t apfs "$ROOT_DEV" '\(self.ssvMountPath)' || exit 1
+                fi
+                """ : ""
+
+                let commitSection = needsSSV ? """
+                sync
+                BLESS_OUT=$(bless --mount '\(self.ssvMountPath)' --bootefi --create-snapshot 2>&1)
+                BLESS_RC=$?
+                if [ $BLESS_RC -ne 0 ]; then
+                    echo "$BATCH_OUT | Snapshot failed: $BLESS_OUT"
+                    exit $BLESS_RC
+                fi
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                umount '\(self.ssvMountPath)' 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "$BATCH_OUT · Snapshot OK"
+                """ : """
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "$BATCH_OUT"
+                """
+
+                let scriptContent = """
+                #!/bin/bash
+                \(mountSection)
+                BATCH_OUT=$('\(exePath)' --apply-ssv-batch '\(manifestURL.path)' 2>&1)
+                RC=$?
+                if [ $RC -ne 0 ]; then
+                    echo "$BATCH_OUT"
+                    exit $RC
+                fi
+                \(commitSection)
+                """
+                try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+
+                let (ok, out) = Self.runAdminShell("/bin/bash '\(scriptURL.path)'")
+                try? FileManager.default.removeItem(at: stageDir)
+
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.refreshSIPStatus()
+                    if ok {
+                        let summary = out.isEmpty ? "\(batchItems.count) icons applied" : out
+                        if needsSSV {
+                            self.needsRebootForSSV = true
+                            self.setFeedback("✓ \(summary) — \(self.l10n.bulkRebootNowHint)", isError: false)
+                        } else {
+                            self.setFeedback("✓ \(summary)", isError: false)
+                        }
+                        self.scanAllApps()
+                    } else {
+                        self.setFeedback("Batch error: \(out)", isError: true)
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.setFeedback("Batch staging error: \(error.localizedDescription)", isError: true)
+                }
+            }
+        }
+    }
+
+    func restoreAllSSVIcons() {
+        guard canUseSSV else {
+            setFeedback("Disable SIP & Authenticated Root in Recovery Mode first.", isError: true)
+            return
+        }
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            do {
+                let stageDir = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_restore_\(UUID().uuidString)", isDirectory: true)
+                try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
+                let backupDir = self.supportDir.appendingPathComponent("SSVBackups", isDirectory: true).path
+                var paths = self.systemApps.map { $0.url.path }
+                paths.append("/System/Library/CoreServices/Finder.app")
+                let job = SSVRestoreJob(
+                    ssvMountPath: self.ssvMountPath,
+                    backupDir: backupDir,
+                    appPaths: paths
+                )
+                let manifestURL = stageDir.appendingPathComponent("restore.json")
+                try JSONEncoder().encode(job).write(to: manifestURL)
+
+                let exePath = Bundle.main.executablePath ?? ProcessInfo.processInfo.arguments[0]
+                let scriptURL = stageDir.appendingPathComponent("run_restore.sh")
+                let scriptContent = """
+                #!/bin/bash
+                if [ ! -d '\(self.ssvMountPath)/System/Applications' ]; then
+                    mkdir -p '\(self.ssvMountPath)' || exit 1
+                    ROOT_DEV=$(mount | head -n 1 | sed -E 's|^(/dev/disk[0-9]+s[0-9]+).*|\\1|')
+                    mount -o nobrowse -t apfs "$ROOT_DEV" '\(self.ssvMountPath)' || exit 1
+                fi
+                RES_OUT=$('\(exePath)' --restore-ssv-batch '\(manifestURL.path)' 2>&1)
+                RC=$?
+                if [ $RC -ne 0 ]; then
+                    echo "$RES_OUT"
+                    exit $RC
+                fi
+                sync
+                BLESS_OUT=$(bless --mount '\(self.ssvMountPath)' --bootefi --create-snapshot 2>&1)
+                BLESS_RC=$?
+                if [ $BLESS_RC -ne 0 ]; then
+                    echo "$RES_OUT | Snapshot failed: $BLESS_OUT"
+                    exit $BLESS_RC
+                fi
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                umount '\(self.ssvMountPath)' 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "$RES_OUT · Snapshot OK"
+                """
+                try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+
+                let (ok, out) = Self.runAdminShell("/bin/bash '\(scriptURL.path)'")
+                try? FileManager.default.removeItem(at: stageDir)
+
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.refreshSIPStatus()
+                    if ok {
+                        self.needsRebootForSSV = true
+                        self.setFeedback("↺ \(out.isEmpty ? "SSV icons restored · Snapshot OK" : out) — \(self.l10n.bulkRebootNowHint)", isError: false)
+                    } else {
+                        self.setFeedback("Restore error: \(out)", isError: true)
+                    }
+                    self.scanAllApps()
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.setFeedback("Restore error: \(error.localizedDescription)", isError: true)
                 }
             }
         }
@@ -417,14 +968,120 @@ final class GlyphIconEngine: ObservableObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             guard let self = self else { return }
             let cmd = """
+            sync && \
             bless --mount '\(self.ssvMountPath)' --bootefi --create-snapshot && \
-            rm -rf /Library/Caches/com.apple.iconservices.store && \
-            killall Dock || true
+            (rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true) && \
+            (umount '\(self.ssvMountPath)' 2>/dev/null || true) && \
+            (killall Dock 2>/dev/null || true)
             """
             let (ok, err) = Self.runAdminShell(cmd)
             DispatchQueue.main.async {
                 self.isBusy = false
-                self.setFeedback(ok ? "✓ SSV snapshot created! Reboot to apply system icons." : "Snapshot error: \(err)", isError: !ok)
+                self.refreshSIPStatus()
+                if ok {
+                    self.needsRebootForSSV = true
+                    self.setFeedback("✓ SSV snapshot created! Reboot to apply system icons.", isError: false)
+                } else {
+                    self.setFeedback("Snapshot error: \(err)", isError: true)
+                }
+            }
+        }
+    }
+
+    func promptMacReboot() {
+        _ = Self.runShell("/usr/bin/osascript", args: ["-e", "tell application \"System Events\" to restart"])
+    }
+
+    /// Essential system apps excluded from SSV deletion so macOS stays safely usable.
+    static let protectedSystemApps: Set<String> = [
+        "System Settings.app", "System Preferences.app", "Finder.app",
+        "Terminal.app", "Disk Utility.app", "Activity Monitor.app",
+        "Keychain Access.app", "System Information.app", "Console.app"
+    ]
+
+    var removableSystemApps: [InstalledAppItem] {
+        systemApps.filter { !Self.protectedSystemApps.contains($0.url.lastPathComponent) }
+    }
+
+    func removeSSVSystemApps(_ appsToDelete: [InstalledAppItem]) {
+        guard canUseSSV else {
+            setFeedback("Disable SIP & Authenticated Root in Recovery Mode first.", isError: true)
+            return
+        }
+        let valid = appsToDelete.filter {
+            let p = $0.url.path
+            return p.hasPrefix("/System/Applications/") && p.hasSuffix(".app") && !p.contains("..") && !Self.protectedSystemApps.contains($0.url.lastPathComponent)
+        }
+        guard !valid.isEmpty else { return }
+
+        isBusy = true
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            guard let self = self else { return }
+            do {
+                let stageDir = FileManager.default.temporaryDirectory.appendingPathComponent("glyph_rm_\(UUID().uuidString)", isDirectory: true)
+                try FileManager.default.createDirectory(at: stageDir, withIntermediateDirectories: true)
+
+                var rmLines: [String] = []
+                for app in valid {
+                    let esc = app.url.path.replacingOccurrences(of: "'", with: "'\\''")
+                    rmLines.append("""
+                    TARGET="\(self.ssvMountPath)\(esc)"
+                    if [ -e "$TARGET" ]; then
+                        chflags -R nouchg,noschg,norestricted "$TARGET" 2>/dev/null || true
+                        rm -rf "$TARGET" || { echo "Failed to delete \(app.name)"; exit 1; }
+                        if [ -e "$TARGET" ]; then echo "Still exists: \(app.name)"; exit 1; fi
+                        DELETED=$((DELETED + 1))
+                    fi
+                    """)
+                }
+
+                let scriptURL = stageDir.appendingPathComponent("run_remove.sh")
+                let scriptContent = """
+                #!/bin/bash
+                if [ ! -d '\(self.ssvMountPath)/System/Applications' ]; then
+                    mkdir -p '\(self.ssvMountPath)' || exit 1
+                    ROOT_DEV=$(mount | head -n 1 | sed -E 's|^(/dev/disk[0-9]+s[0-9]+).*|\\1|')
+                    mount -o nobrowse -t apfs "$ROOT_DEV" '\(self.ssvMountPath)' || exit 1
+                fi
+                DELETED=0
+                \(rmLines.joined(separator: "\n"))
+                if [ "$DELETED" -eq 0 ]; then
+                    echo "No apps deleted"
+                    exit 1
+                fi
+                sync
+                BLESS_OUT=$(bless --mount '\(self.ssvMountPath)' --bootefi --create-snapshot 2>&1)
+                BLESS_RC=$?
+                if [ $BLESS_RC -ne 0 ]; then
+                    echo "Deleted $DELETED but snapshot failed: $BLESS_OUT"
+                    exit $BLESS_RC
+                fi
+                rm -rf /Library/Caches/com.apple.iconservices.store /private/var/folders/*/*/C/com.apple.iconservices /private/var/folders/*/*/C/com.apple.dock.iconcache 2>/dev/null || true
+                umount '\(self.ssvMountPath)' 2>/dev/null || true
+                killall Dock 2>/dev/null || true
+                echo "Deleted $DELETED system app(s) · Snapshot OK"
+                """
+                try scriptContent.write(to: scriptURL, atomically: true, encoding: .utf8)
+                try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
+
+                let (ok, out) = Self.runAdminShell("/bin/bash '\(scriptURL.path)'")
+                try? FileManager.default.removeItem(at: stageDir)
+
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.refreshSIPStatus()
+                    if ok {
+                        self.needsRebootForSSV = true
+                        self.setFeedback("✓ \(out) — \(self.l10n.bulkRebootNowHint)", isError: false)
+                    } else {
+                        self.setFeedback("Delete error: \(out)", isError: true)
+                    }
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    self.isBusy = false
+                    self.setFeedback("Delete staging error: \(error.localizedDescription)", isError: true)
+                }
             }
         }
     }
