@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Glyph — Native macOS Icon Customizer for Apps, Folders &amp; System SSV</title>
-  <meta name="description" content="Native macOS Icon Customizer for Apps, Folders &amp; System SSV" />
+  <title>Glyph — Native icon customizer for apps, folders, and system packs.</title>
+  <meta name="description" content="Native icon customizer for apps, folders, and system packs." />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=3d5" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3d5" />
   <meta name="theme-color" content="#F6F7F9" />
@@ -21,7 +21,7 @@
       --ink-muted: #848A96;
       --hairline: rgba(17, 19, 24, 0.09);
       --accent: #4F46E5;
-      --accent-soft: rgba(79, 70, 229, 0.11);
+      --accent-soft: rgba(79, 70, 229, 0.10);
       --prism-ice: rgba(75, 168, 255, 0.28);
       --prism-amber: rgba(240, 146, 62, 0.24);
       --font-display: "Plus Jakarta Sans", "Albert Sans", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
@@ -41,7 +41,6 @@
     a { color: inherit; text-decoration: none; }
     code { font-family: var(--font-mono); font-size: 0.88em; }
 
-    /* ConradZn PrismUI Air Atmospheric Top Mesh (Ice-Blue + Warm Amber matching PrismUI icons) */
     .hero-backdrop {
       position: relative;
       background:
@@ -51,7 +50,6 @@
         var(--bg);
     }
 
-    /* Header */
     .site-header {
       max-width: 1080px;
       margin: 0 auto;
@@ -77,11 +75,7 @@
       display: block;
       box-shadow: 0 3px 10px rgba(17, 19, 24, 0.14);
     }
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
     .nav-pill {
       display: inline-flex;
       align-items: center;
@@ -121,7 +115,6 @@
     }
     .lang-btn:hover { background: rgba(255, 255, 255, 0.94); }
 
-    /* Hero */
     .hero {
       max-width: 920px;
       margin: 0 auto;
@@ -153,10 +146,7 @@
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     }
 
-    .hero-content {
-      max-width: 780px;
-      margin: 0 auto;
-    }
+    .hero-content { max-width: 780px; margin: 0 auto; }
     h1 {
       font-family: var(--font-display);
       font-size: clamp(42px, 6.8vw, 74px);
@@ -164,13 +154,42 @@
       line-height: 1.04;
       letter-spacing: -0.042em;
       color: var(--ink);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .hero-accent-line {
       background: linear-gradient(110deg, var(--ink) 0%, var(--accent) 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
+    }
+    .hero-subtitle {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.3vw, 22px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #2B303A;
+      margin-bottom: 14px;
+    }
+    .hero-story {
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: var(--ink-secondary);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-story strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
     }
     .cta-app-icon {
       width: 50px;
@@ -182,37 +201,6 @@
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .cta-app-icon:hover { transform: translateY(-2px) scale(1.04); }
-
-    .hero-subtitle {
-      font-family: var(--font-display);
-      font-size: clamp(19px, 2.4vw, 23.5px);
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #2B303A;
-      margin-bottom: 16px;
-    }
-    .hero-story {
-      font-size: 16px;
-      line-height: 1.65;
-      color: var(--ink-secondary);
-      max-width: 580px;
-      margin-bottom: 28px;
-    }
-    .hero-story strong {
-      display: block;
-      color: var(--ink);
-      font-weight: 600;
-      margin-top: 2px;
-    }
-
-    /* ConradZn Sculpted Dual CTAs */
-    .cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
     .btn-primary {
       display: inline-flex;
       align-items: center;
@@ -267,10 +255,9 @@
     .meta-lines a:hover { text-decoration: underline; }
     .meta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 
-    /* Preview Frame */
     .preview-section {
       max-width: 1080px;
-      margin: 6px auto 104px;
+      margin: 6px auto 100px;
       padding: 0 24px;
     }
     .preview-tabs {
@@ -293,11 +280,7 @@
       transition: all 0.16s ease;
     }
     .preview-tab:hover { color: var(--ink); border-color: rgba(17, 19, 24, 0.22); }
-    .preview-tab.active {
-      background: var(--ink);
-      color: #FFFFFF;
-      border-color: var(--ink);
-    }
+    .preview-tab.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
     .preview-frame {
       border-radius: 26px;
       overflow: hidden;
@@ -315,7 +298,6 @@
       margin: 0 auto;
     }
 
-    /* Hardware Matrix (SharpScaler showcase) */
     .matrix-card {
       border-radius: 26px;
       background:
@@ -354,65 +336,63 @@
     .m-ok { color: #34D399; font-weight: 600; }
     .m-dim { color: #8A93A6; }
 
-    /* Features Grid (4-column unboxed two-tone SVG grid) */
     .features-section {
       max-width: 1020px;
-      margin: 0 auto 112px;
+      margin: 0 auto 108px;
       padding: 0 24px;
     }
     .section-heading {
       text-align: center;
       font-family: var(--font-display);
-      font-size: clamp(30px, 4.2vw, 44px);
+      font-size: clamp(30px, 4.2vw, 42px);
       font-weight: 800;
       letter-spacing: -0.035em;
       color: var(--ink);
-      margin-bottom: 56px;
+      margin-bottom: 54px;
     }
     .features-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 44px 30px;
+      gap: 42px 30px;
     }
     .feat-item {
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 13px;
+      gap: 12px;
     }
-    .feat-svg { width: 44px; height: 44px; display: block; }
+    .feat-svg { width: 42px; height: 42px; display: block; }
     .feat-title {
       font-family: var(--font-display);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 600;
-      line-height: 1.3;
+      line-height: 1.32;
       letter-spacing: -0.015em;
       color: var(--ink);
     }
     .accent-pill {
       display: inline-block;
-      padding: 3px 10px;
+      padding: 2.5px 9px;
       border-radius: 9999px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.01em;
     }
 
-    /* FAQ Split Editorial Section */
     .faq-section {
       max-width: 1020px;
-      margin: 0 auto 112px;
+      margin: 0 auto 108px;
       padding: 0 24px;
       display: grid;
-      grid-template-columns: 250px minmax(0, 1fr);
+      grid-template-columns: 240px minmax(0, 1fr);
       gap: 40px;
       align-items: start;
     }
     .faq-title {
       font-family: var(--font-display);
-      font-size: clamp(32px, 4vw, 44px);
+      font-size: clamp(30px, 4vw, 42px);
       font-weight: 800;
       letter-spacing: -0.035em;
       color: var(--ink);
@@ -423,7 +403,7 @@
       width: 100%;
       background: none;
       border: none;
-      padding: 22px 0;
+      padding: 20px 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -431,44 +411,37 @@
       text-align: left;
       cursor: pointer;
       font-family: var(--font-display);
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 600;
       color: var(--ink);
     }
-    .faq-sign {
-      color: var(--accent);
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 1;
-      flex-shrink: 0;
-    }
+    .faq-sign { color: var(--accent); font-size: 22px; font-weight: 500; line-height: 1; flex-shrink: 0; }
     .faq-a {
       display: none;
-      padding: 0 28px 22px 0;
+      padding: 0 28px 20px 0;
       font-size: 14.5px;
-      line-height: 1.65;
+      line-height: 1.62;
       color: var(--ink-secondary);
     }
     .faq-item.open .faq-a { display: block; }
     .faq-contact {
       display: inline-block;
-      margin-top: 22px;
+      margin-top: 20px;
       color: var(--accent);
       font-weight: 600;
-      font-size: 15px;
+      font-size: 14.5px;
     }
     .faq-contact:hover { text-decoration: underline; }
 
-    /* Overlapping White Download Card + Light Footer */
     .bottom-band {
       position: relative;
-      background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 160px, var(--footer-bg) 160px, var(--footer-bg) 100%);
+      background: linear-gradient(to bottom, var(--bg) 0px, var(--bg) 155px, var(--footer-bg) 155px, var(--footer-bg) 100%);
     }
     .download-card-wrap { padding: 0 24px; }
     .download-card {
       max-width: 820px;
-      margin: 0 auto 60px;
-      padding: 52px 32px 44px;
+      margin: 0 auto 58px;
+      padding: 48px 32px 42px;
       border-radius: 28px;
       background: var(--surface);
       border: 1px solid rgba(17, 19, 24, 0.05);
@@ -477,13 +450,20 @@
     }
     .download-card h2 {
       font-family: var(--font-display);
-      font-size: clamp(24px, 3.4vw, 34px);
+      font-size: clamp(24px, 3.4vw, 32px);
       font-weight: 800;
       letter-spacing: -0.03em;
       line-height: 1.2;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
-    .download-card .btn-primary { margin-bottom: 20px; }
+    .dl-cta-center {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
     .cli-pill {
       display: inline-flex;
       align-items: center;
@@ -523,84 +503,29 @@
     }
     .download-meta a { color: var(--accent); font-weight: 600; }
 
-    .light-footer {
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 10px 24px 52px;
-    }
-    .footer-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-    }
-    .footer-mid {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding-bottom: 24px;
-      border-bottom: 1px solid rgba(17, 19, 24, 0.08);
-      margin-bottom: 20px;
-      flex-wrap: wrap;
-    }
-    .footer-links {
-      display: flex;
-      gap: 22px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #2B303A;
-      flex-wrap: wrap;
-    }
+    .light-footer { max-width: 1020px; margin: 0 auto; padding: 10px 24px 50px; }
+    .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+    .footer-mid { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid rgba(17, 19, 24, 0.08); margin-bottom: 18px; flex-wrap: wrap; }
+    .footer-links { display: flex; gap: 22px; font-size: 14px; font-weight: 600; color: #2B303A; flex-wrap: wrap; }
     .footer-links a:hover { color: var(--accent); }
-    .footer-bot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      font-size: 12.5px;
-      color: var(--ink-muted);
-      flex-wrap: wrap;
-    }
+    .footer-bot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12.5px; color: var(--ink-muted); flex-wrap: wrap; }
 
-    /* Signature Pure-Black 4-App "More From ConradZn" Studio Bento */
-    .studio-section {
-      background: #000000;
-      color: #FFFFFF;
-      padding: 68px 24px 84px;
-    }
-    .studio-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-    }
-    .studio-heading {
-      font-family: var(--font-display);
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #E5E7EB;
-      margin-bottom: 26px;
-    }
-    .studio-bento {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 18px;
-    }
+    .studio-section { background: #000000; color: #FFFFFF; padding: 66px 24px 82px; }
+    .studio-inner { max-width: 1040px; margin: 0 auto; }
+    .studio-heading { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #E5E7EB; margin-bottom: 24px; }
+    .studio-bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; }
     .studio-card {
       position: relative;
       border-radius: 24px;
       padding: 28px;
-      min-height: 256px;
+      min-height: 248px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .studio-card:hover { transform: translateY(-4px); }
-    /* Asymmetric 2x2 bento layout: Row 1 = 7 + 5 cols, Row 2 = 5 + 7 cols */
     .studio-card:nth-child(1) { grid-column: span 7; }
     .studio-card:nth-child(2) { grid-column: span 5; }
     .studio-card:nth-child(3) { grid-column: span 5; }
@@ -614,14 +539,8 @@
       border: 1px solid rgba(255, 255, 255, 0.11);
       color: #FFFFFF;
     }
-    .studio-card-ice {
-      background: linear-gradient(155deg, #D5E8FF 0%, #E7F0FF 52%, #F6ECFF 100%);
-      color: #111318;
-    }
-    .studio-card-amber {
-      background: linear-gradient(155deg, #FCE7D2 0%, #F5EFEA 55%, #E7EEF8 100%);
-      color: #111318;
-    }
+    .studio-card-ice { background: linear-gradient(155deg, #D5E8FF 0%, #E7F0FF 52%, #F6ECFF 100%); color: #111318; }
+    .studio-card-amber { background: linear-gradient(155deg, #FCE7D2 0%, #F5EFEA 55%, #E7EEF8 100%); color: #111318; }
     .studio-card-slate {
       background:
         radial-gradient(380px 240px at 84% 16%, rgba(75, 168, 255, 0.22), transparent 65%),
@@ -631,58 +550,15 @@
       color: #FFFFFF;
     }
 
-    .studio-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .studio-app-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      display: block;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-    }
-    .studio-tag {
-      font-size: 12px;
-      font-weight: 600;
-      opacity: 0.62;
-      letter-spacing: 0.02em;
-    }
-    .studio-badge {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.14);
-      color: inherit;
-      margin-bottom: 10px;
-    }
-    .studio-card-ice .studio-badge,
-    .studio-card-amber .studio-badge {
-      background: rgba(17, 19, 24, 0.09);
-    }
-    .studio-card h3 {
-      font-family: var(--font-display);
-      font-size: 25px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .studio-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    .studio-app-icon { width: 44px; height: 44px; border-radius: 12px; display: block; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); }
+    .studio-tag { font-size: 12px; font-weight: 600; opacity: 0.62; letter-spacing: 0.02em; }
+    .studio-badge { display: inline-block; padding: 3px 10px; border-radius: 9999px; font-size: 11px; font-weight: 700; background: rgba(255, 255, 255, 0.14); color: inherit; margin-bottom: 10px; }
+    .studio-card-ice .studio-badge, .studio-card-amber .studio-badge { background: rgba(17, 19, 24, 0.09); }
+    .studio-card h3 { font-family: var(--font-display); font-size: 25px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
     .studio-arrow { font-size: 18px; opacity: 0.55; transition: transform 0.2s ease, opacity 0.2s ease; }
     .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
-    .studio-card p {
-      font-size: 14px;
-      line-height: 1.52;
-      max-width: 420px;
-      opacity: 0.78;
-    }
+    .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
 
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -719,22 +595,22 @@
       <div class="os-pill-wrap">
         <div class="os-pill">
           <span class="status-dot"></span>
-          <span data-i18n="osPill">SIP On &amp; SSV Mode · macOS 13 – 26</span>
+          <span data-i18n="osPill">SIP On &amp; SSV Mode</span>
         </div>
       </div>
 
       <div class="hero-content">
         <h1>
-          <span data-i18n="h1_1">Every Icon,</span><br />
-          <span class="hero-accent-line" data-i18n="h1_2">Crafted</span><br />
-          <span data-i18n="h1_3">Your Way</span>
+          <span data-i18n="h1_1">Change any</span><br />
+          <span class="hero-accent-line" data-i18n="h1_2">macOS icon</span><br />
+          <span data-i18n="h1_3">in seconds.</span>
         </h1>
 
-        <p class="hero-subtitle" data-i18n="heroSub">Native macOS Icon Customizer for Apps, Folders &amp; System SSV</p>
+        <p class="hero-subtitle" data-i18n="heroSub">Native icon customizer for apps, folders, and system packs.</p>
 
         <p class="hero-story">
-          <span data-i18n="story1">Changing macOS icons shouldn&#x27;t take ten terminal scripts.</span>
-          <strong data-i18n="story2">Glyph handles apps, folders, and full SSV packs in one click.</strong>
+          <span data-i18n="story1">Swapping icons shouldn&#x27;t take ten terminal commands.</span>
+          <strong data-i18n="story2">Drop an image or a whole icon folder. Glyph handles the rest.</strong>
         </p>
 
         <div class="cta-row">
@@ -744,20 +620,20 @@
             <span data-i18n="ctaDownload">Download Glyph</span>
           </a>
           <a class="btn-secondary" href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener">
-            <span data-i18n="ctaGithub">View on GitHub</span>
+            <span data-i18n="ctaGithub">GitHub</span>
             <span aria-hidden="true">↗</span>
           </a>
         </div>
 
         <div class="meta-lines">
           <div class="meta-row">
-            <span data-i18n="metaReq">Requires macOS 13+</span>
-            <span><span data-i18n="metaVer">Version</span> <strong>1.1.0</strong></span>
-            <a href="https://github.com/ConradZn/Glyph/releases" data-i18n="metaAlt">All releases</a>
+            <span data-i18n="metaReq">macOS 13+</span>
+            <strong data-i18n="metaVer">v1.1.0</strong>
+            <a href="https://github.com/ConradZn/Glyph/releases" data-i18n="metaAlt">Releases</a>
             <a href="https://github.com/ConradZn/Glyph/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaExtra">Works with SIP On &amp; Off · 6 Languages · MIT License</span>
+            <span data-i18n="metaExtra">SIP On &amp; SSV Mode · 6 languages · MIT</span>
           </div>
         </div>
       </div>
@@ -766,103 +642,105 @@
 
   <section class="preview-section" id="preview">
     <div class="preview-tabs">
-      <button class="preview-tab active" data-shot="apps" data-i18n="tab_apps">Apps &amp; Squircle</button>
-      <button class="preview-tab" data-shot="folders" data-i18n="tab_folders">Folders &amp; Launchers</button>
-      <button class="preview-tab" data-shot="ssv" data-i18n="tab_ssv">System SSV Mode</button>
+      <button class="preview-tab active" data-shot="apps" data-i18n="tab_apps">Apps</button>
+      <button class="preview-tab" data-shot="folders" data-i18n="tab_folders">Folders</button>
+      <button class="preview-tab" data-shot="ssv" data-i18n="tab_ssv">System SSV</button>
     </div>
     <div class="preview-frame">
-      <img id="shotImg" src="./screenshots/apps.png?v=3d5" alt="Glyph macOS preview" />
+      <img id="shotImg" src="./screenshots/apps.png?v=3d5" alt="Glyph preview" />
     </div>
   </section>
 
   <section class="features-section" id="features">
-    <h2 class="section-heading" data-i18n="featHeading">Glyph Features</h2>
+    <h2 class="section-heading" data-i18n="featHeading">What's inside</h2>
     <div class="features-grid">
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="8" y="8" width="28" height="28" rx="9" stroke="#111" stroke-width="2.1"/><path d="M22 14v16M14 22h16" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <div class="feat-title" data-i18n="f_1">Auto macOS<br/>Squircle Builder</div>
-        <span class="accent-pill" data-i18n="ftag_1">824/1024 HIG</span>
+        <div class="feat-title" data-i18n="f_1">Classic &amp; macOS 26<br/>squircle mask</div>
+        <span class="accent-pill" data-i18n="ftag_1">HIG</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M22 7 34 12v9c0 8-5.2 13.8-12 16-6.8-2.2-12-8-12-16v-9L22 7Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><path d="m17 22 3.5 3.5L27 19" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="feat-title" data-i18n="f_2">Works With Full<br/>SIP Enabled</div>
-        <span class="accent-pill" data-i18n="ftag_2">SIP-Safe</span>
+        <div class="feat-title" data-i18n="f_2">Works with SIP on</div>
+        <span class="accent-pill" data-i18n="ftag_2">Safe</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><rect x="7" y="27" width="30" height="8" rx="4" stroke="#111" stroke-width="2.1"/><rect x="13" y="12" width="18" height="10" rx="3" stroke="var(--accent)" stroke-width="2.1"/><path d="M22 22v5" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
-        <div class="feat-title" data-i18n="f_3">SIP-Safe Apple<br/>Dock Launchers</div>
+        <div class="feat-title" data-i18n="f_3">Apple app Dock<br/>launchers</div>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="m22 10 14 7-14 7-14-7 14-7Z" stroke="var(--accent)" stroke-width="2.1" stroke-linejoin="round"/><path d="m8 23 14 7 14-7M8 29l14 7 14-7" stroke="#111" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="feat-title" data-i18n="f_4">Bulk SSV Icon<br/>Pack Replace</div>
-        <span class="accent-pill" data-i18n="ftag_4">1-Click</span>
+        <div class="feat-title" data-i18n="f_4">Bulk SSV icon<br/>pack replace</div>
+        <span class="accent-pill" data-i18n="ftag_4">1-click</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M24 7 11 24h10l-1 13 13-17H23l1-13Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><circle cx="32" cy="12" r="3" fill="var(--accent)"/></svg>
-        <div class="feat-title" data-i18n="f_5">Auto SSV Mount<br/>&amp; Bless Snapshot</div>
+        <div class="feat-title" data-i18n="f_5">Auto SSV mount<br/>&amp; snapshot</div>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M13 18h14a8 8 0 1 1 0 16H17" stroke="#111" stroke-width="2.1" stroke-linecap="round"/><path d="m18 13-5 5 5 5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <div class="feat-title" data-i18n="f_6">One-Click Backup<br/>&amp; Restore</div>
+        <div class="feat-title" data-i18n="f_6">One-click restore</div>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="14" stroke="#111" stroke-width="2.1"/><ellipse cx="22" cy="22" rx="6.5" ry="14" stroke="var(--accent)" stroke-width="2"/><path d="M9 22h26" stroke="#111" stroke-width="2"/></svg>
-        <div class="feat-title" data-i18n="f_7">Built-In<br/>6 Languages</div>
-        <span class="accent-pill" data-i18n="ftag_7">EN·CS·SK·DE</span>
+        <div class="feat-title" data-i18n="f_7">6 languages</div>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M9 28c6.5 4.2 15.5 4.2 21.5-1.5 3.6-3.4 5-8.5 3.2-13.5-2.6 4.4-7.2 7.2-12.5 7.4 3.5-3.2 5.4-7.6 5.2-11.4-4 3.6-9.2 6.8-15.4 7.6 3.2 2.4 6.6 4.2 10.5 5.4-4.2 1.8-8.6 3.5-12.5 6Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><circle cx="32" cy="31" r="5" stroke="var(--accent)" stroke-width="2.1"/></svg>
-        <div class="feat-title" data-i18n="f_8">Pure SwiftUI<br/>No Electron</div>
+        <div class="feat-title" data-i18n="f_8">Pure Swift</div>
         <span class="accent-pill" data-i18n="ftag_8">~2 MB</span>
       </div>
     </div>
   </section>
 
   <section class="faq-section" id="faq">
-    <h2 class="faq-title">FAQs</h2>
+    <h2 class="faq-title">FAQ</h2>
     <div>
       <div class="faq-list">
         <div class="faq-item open">
           <button class="faq-q" type="button">
-            <span data-i18n="q_1">Do I need to disable SIP to use Glyph?</span>
+            <span data-i18n="q_1">Do I need to turn off SIP?</span>
             <span class="faq-sign">−</span>
           </button>
-          <div class="faq-a" data-i18n="a_1">No! Standard Mode works immediately with full SIP enabled for all apps in /Applications, folders, drives, and SIP-safe native Dock Launchers for Apple system apps.</div>
+          <div class="faq-a" data-i18n="a_1">No. Apps in /Applications, folders, drives, and Apple Dock launchers all work with SIP enabled.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q_2">What does SSV System Mode unlock?</span>
+            <span data-i18n="q_2">What does SSV mode do?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a_2">When SIP and Authenticated Root are disabled, Glyph mounts the APFS system volume, lets you replace /System/Applications and Finder Dock icons (even entire folders in bulk), verifies every icon on disk, and commits the boot snapshot automatically.</div>
+          <div class="faq-a" data-i18n="a_2">With SIP and Authenticated Root off, Glyph swaps /System/Applications and Finder icons (single or whole folders), verifies every write, and commits the boot snapshot in one click.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q_3">What image formats are supported?</span>
+            <span data-i18n="q_3">Which image formats work?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a_3">Drag &amp; drop PNG, ICNS, JPG, TIFF, SVG, WebP, or HEIC — Glyph can automatically frame raw images into Apple&#x27;s exact HIG squircle with subtle shadow.</div>
+          <div class="faq-a" data-i18n="a_3">PNG, ICNS, JPG, TIFF, SVG, WebP, and HEIC. You can auto-mask them into Classic or rounded macOS 26/27 shape.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" type="button">
-            <span data-i18n="q_4">Can I restore original icons anytime?</span>
+            <span data-i18n="q_4">Can I go back to original icons?</span>
             <span class="faq-sign">+</span>
           </button>
-          <div class="faq-a" data-i18n="a_4">Yes. Every replaced user app, folder, and SSV icon (including Finder&#x27;s original PNGs) is backed up so you can revert in one click.</div>
+          <div class="faq-a" data-i18n="a_4">Yes. Backups are saved automatically so you can restore anytime.</div>
         </div>
       </div>
-      <a class="faq-contact" href="https://github.com/ConradZn/Glyph/issues" target="_blank" rel="noopener" data-i18n="faqLink">Open an issue on GitHub →</a>
+      <a class="faq-contact" href="https://github.com/ConradZn/Glyph/issues" target="_blank" rel="noopener" data-i18n="faqLink">Issues on GitHub →</a>
     </div>
   </section>
 
   <div class="bottom-band">
     <div class="download-card-wrap">
       <div class="download-card">
-        <h2 data-i18n="dlHeading">Glyph — Every macOS Icon,<br/>Crafted Your Way</h2>
-        <a class="btn-primary" href="https://github.com/ConradZn/Glyph/releases/latest">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span data-i18n="ctaDownload">Download Glyph</span>
-        </a>
+        <h2 data-i18n="dlHeading">Get Glyph for macOS</h2>
+        <div class="dl-cta-center">
+          <img class="cta-app-icon" src="./favicon.svg?v=3d5" alt="Glyph icon" />
+          <a class="btn-primary" href="https://github.com/ConradZn/Glyph/releases/latest">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+            <span data-i18n="ctaDownload">Download Glyph</span>
+          </a>
+        </div>
         <br />
         <div class="cli-pill">
           <span class="cli-dollar">$</span>
@@ -870,9 +748,9 @@
           <button class="cli-copy" id="copyCli" type="button" data-i18n="copyBtn">Copy</button>
         </div>
         <div class="download-meta">
-          <span data-i18n="metaReq">Requires macOS 13+</span>
+          <span data-i18n="metaReq">macOS 13+</span>
           <span>v1.1.0 · Open Source</span>
-          <a href="https://github.com/ConradZn/Glyph/releases" data-i18n="metaAlt">All releases</a>
+          <a href="https://github.com/ConradZn/Glyph/releases" data-i18n="metaAlt">Releases</a>
           <a href="https://github.com/ConradZn/Glyph" target="_blank" rel="noopener">GitHub</a>
         </div>
       </div>
@@ -897,59 +775,58 @@
         </div>
       </div>
       <div class="footer-bot">
-        <span>© 2026 <strong>ConradZn</strong>. Open Source.</span>
-        <span data-i18n="footerNote">Crafted natively for macOS by ConradZn.</span>
+        <span>© 2026 <strong>ConradZn</strong></span>
+        <span data-i18n="footerNote">Made for macOS by ConradZn.</span>
       </div>
     </footer>
   </div>
 
-  <!-- Pure-Black 4-App Studio Bento Showcase -->
   <section class="studio-section">
     <div class="studio-inner">
-      <h3 class="studio-heading" data-i18n="studioHeading">More From ConradZn</h3>
+      <h3 class="studio-heading" data-i18n="studioHeading">More apps</h3>
       <div class="studio-bento">
         <a class="studio-card studio-card-obsidian" href="https://conradzn.github.io/Moshi/" target="_blank" rel="noopener">
           <div class="studio-card-top">
             <img class="studio-app-icon" src="https://conradzn.github.io/Moshi/favicon.svg?v=3" alt="Moshi" />
-            <span class="studio-tag">macOS · SwiftUI · Launcher</span>
+            <span class="studio-tag">macOS · Launcher</span>
           </div>
           <div class="studio-card-body">
             <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
             <h3>Moshi <span class="studio-arrow">↗</span></h3>
-            <p data-i18n="studio_Moshi">macOS 27-style floating Applications launcher with auto Light &amp; Dark Mode, 60 FPS scrolling, and zero Dock dot.</p>
+            <p data-i18n="studio_Moshi">Floating app launcher for macOS. Fast, light, no clutter.</p>
           </div>
         </a>
         <a class="studio-card studio-card-ice" href="https://conradzn.github.io/Aera/" target="_blank" rel="noopener">
           <div class="studio-card-top">
             <img class="studio-app-icon" src="https://conradzn.github.io/Aera/favicon.svg?v=3d5" alt="Aera" />
-            <span class="studio-tag">macOS · OpenCore · Touchpad</span>
+            <span class="studio-tag">macOS · Trackpad</span>
           </div>
           <div class="studio-card-body">
             <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
             <h3>Aera <span class="studio-arrow">↗</span></h3>
-            <p data-i18n="studio_Aera">Zero-delay double-tap-to-drag for macOS &amp; OpenCore — instant 0 ms finger lift release like Windows Precision Touchpad.</p>
+            <p data-i18n="studio_Aera">0 ms trackpad drag release on macOS and OpenCore.</p>
           </div>
         </a>
         <a class="studio-card studio-card-amber" href="https://conradzn.github.io/LenSMC/" target="_blank" rel="noopener">
           <div class="studio-card-top">
             <img class="studio-app-icon" src="https://conradzn.github.io/LenSMC/favicon.svg?v=3d5" alt="LenSMC" />
-            <span class="studio-tag">macOS · Kext + SwiftUI · Lenovo</span>
+            <span class="studio-tag">macOS · Lenovo</span>
           </div>
           <div class="studio-card-body">
             <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
             <h3>LenSMC <span class="studio-arrow">↗</span></h3>
-            <p data-i18n="studio_LenSMC">Updated Lenovo SMC kernel driver &amp; native companion app with 65+ model detection, DYTC profiles, and localized HUDs.</p>
+            <p data-i18n="studio_LenSMC">Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.</p>
           </div>
         </a>
         <a class="studio-card studio-card-slate" href="https://conradzn.github.io/SharpScaler/" target="_blank" rel="noopener">
           <div class="studio-card-top">
             <img class="studio-app-icon" src="https://conradzn.github.io/SharpScaler/apple-touch-icon.png?v=3d6" alt="SharpScaler" />
-            <span class="studio-tag">macOS · Lilu Kext · Intel iGPU</span>
+            <span class="studio-tag">macOS · Intel iGPU</span>
           </div>
           <div class="studio-card-body">
             <span class="studio-badge" data-i18n="studioOpen">Open Source</span>
             <h3>SharpScaler <span class="studio-arrow">↗</span></h3>
-            <p data-i18n="studio_SharpScaler">Lilu plugin &amp; native control app for Intel Pipe Scaler / Panel Fitter (SKL/KBL/CFL/ICL) with native HiDPI scaling.</p>
+            <p data-i18n="studio_SharpScaler">Live Intel Pipe Scaler filters and native HiDPI for Intel graphics.</p>
           </div>
         </a>
       </div>
@@ -958,8 +835,8 @@
 
   <script>
     const shots = {"apps": "./screenshots/apps.png?v=3d5", "folders": "./screenshots/folders.png?v=3d5", "ssv": "./screenshots/ssv.png?v=3d5"};
-    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "SIP On & SSV Mode · macOS 13 – 26", "h1_1": "Every Icon,", "h1_2": "Crafted", "h1_3": "Your Way", "heroSub": "Native macOS Icon Customizer for Apps, Folders & System SSV", "story1": "Changing macOS icons shouldn't take ten terminal scripts.", "story2": "Glyph handles apps, folders, and full SSV packs in one click.", "ctaDownload": "Download Glyph", "ctaGithub": "View on GitHub", "metaReq": "Requires macOS 13+", "metaVer": "Version", "metaAlt": "All releases", "metaRel": "Releases", "metaExtra": "Works with SIP On & Off · 6 Languages · MIT License", "featHeading": "Glyph Features", "faqLink": "Open an issue on GitHub →", "dlHeading": "Glyph — Every macOS Icon,<br/>Crafted Your Way", "copyBtn": "Copy", "copiedBtn": "Copied!", "footerNote": "Crafted natively for macOS by ConradZn.", "studioHeading": "More From ConradZn", "studioOpen": "Open Source", "matrixSub": "Live Intel Pipe Scaler register control (PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ)", "mCol1": "Intel iGPU Generation", "mCol3": "PS_CTRL Filters", "mCol4": "1:1 & Integer k×", "mCol5": "HW Nearest (PS_COEF)", "tab_apps": "Apps & Squircle", "tab_folders": "Folders & Launchers", "tab_ssv": "System SSV Mode", "f_1": "Auto macOS<br/>Squircle Builder", "ftag_1": "824/1024 HIG", "f_2": "Works With Full<br/>SIP Enabled", "ftag_2": "SIP-Safe", "f_3": "SIP-Safe Apple<br/>Dock Launchers", "f_4": "Bulk SSV Icon<br/>Pack Replace", "ftag_4": "1-Click", "f_5": "Auto SSV Mount<br/>&amp; Bless Snapshot", "f_6": "One-Click Backup<br/>&amp; Restore", "f_7": "Built-In<br/>6 Languages", "ftag_7": "EN·CS·SK·DE", "f_8": "Pure SwiftUI<br/>No Electron", "ftag_8": "~2 MB", "q_1": "Do I need to disable SIP to use Glyph?", "a_1": "No! Standard Mode works immediately with full SIP enabled for all apps in /Applications, folders, drives, and SIP-safe native Dock Launchers for Apple system apps.", "q_2": "What does SSV System Mode unlock?", "a_2": "When SIP and Authenticated Root are disabled, Glyph mounts the APFS system volume, lets you replace /System/Applications and Finder Dock icons (even entire folders in bulk), verifies every icon on disk, and commits the boot snapshot automatically.", "q_3": "What image formats are supported?", "a_3": "Drag & drop PNG, ICNS, JPG, TIFF, SVG, WebP, or HEIC — Glyph can automatically frame raw images into Apple's exact HIG squircle with subtle shadow.", "q_4": "Can I restore original icons anytime?", "a_4": "Yes. Every replaced user app, folder, and SSV icon (including Finder's original PNGs) is backed up so you can revert in one click.", "studio_Moshi": "macOS 27-style floating Applications launcher with auto Light & Dark Mode, 60 FPS scrolling, and zero Dock dot.", "studio_Aera": "Zero-delay double-tap-to-drag for macOS & OpenCore — instant 0 ms finger lift release like Windows Precision Touchpad.", "studio_LenSMC": "Updated Lenovo SMC kernel driver & native companion app with 65+ model detection, DYTC profiles, and localized HUDs.", "studio_SharpScaler": "Lilu plugin & native control app for Intel Pipe Scaler / Panel Fitter (SKL/KBL/CFL/ICL) with native HiDPI scaling."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "SIP On i SSV režim · macOS 13 – 26", "h1_1": "Každá ikona,", "h1_2": "přesně", "h1_3": "podle tebe", "heroSub": "Nativní editor ikon pro aplikace, složky, Dock i systémové SSV", "story1": "Měnit ikony v macOS nemá vyžadovat deset skriptů v Terminálu.", "story2": "Glyph zvládne appky, složky i celý SSV balíček na jeden klik.", "ctaDownload": "Stáhnout Glyph", "ctaGithub": "Zdroj na GitHubu", "metaReq": "Vyžaduje macOS 13+", "metaVer": "Verze", "metaAlt": "Všechny verze", "metaRel": "Všechny verze", "metaExtra": "Funguje se SIPem i bez SIPu · 6 jazyků · MIT licence", "featHeading": "Co Glyph umí", "faqLink": "Napsat návrh nebo chybu na GitHub →", "dlHeading": "Glyph — Každá ikona v macOS<br/>přesně podle tebe", "copyBtn": "Kopírovat", "copiedBtn": "Zkopírováno!", "footerNote": "Vytvořeno nativně pro macOS od ConradZn.", "studioHeading": "Další aplikace od ConradZn", "studioOpen": "Open Source", "matrixSub": "Živé ovládání registrů Intel Pipe Scaleru (PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ)", "mCol1": "Generace Intel iGPU", "mCol3": "PS_CTRL filtry", "mCol4": "1:1 & Integer k×", "mCol5": "HW Nearest (PS_COEF)", "tab_apps": "Aplikace & Squircle", "tab_folders": "Složky & Launchery", "tab_ssv": "Systémový režim SSV", "f_1": "Auto macOS<br/>Squircle Builder", "ftag_1": "824/1024 HIG", "f_2": "Funguje se 100%<br/>zapnutým SIPem", "ftag_2": "SIP-Safe", "f_3": "SIP-Safe Apple<br/>Dock Launchery", "f_4": "Hromadná výměna<br/>SSV balíčků", "ftag_4": "1-Klik", "f_5": "Auto SSV Mount<br/>a Bless Snapshot", "f_6": "Záloha a obnova<br/>jedním klikem", "f_7": "Vestavěných<br/>6 jazyků", "ftag_7": "EN·CS·SK·DE", "f_8": "Čisté SwiftUI<br/>bez Electronu", "ftag_8": "~2 MB", "q_1": "Musím kvůli Glyphu vypínat SIP?", "a_1": "Ne! Standardní režim funguje okamžitě se zapnutým SIPem pro všechny aplikace v /Applications, složky, disky i SIP-safe Dock Launchery pro Apple aplikace.", "q_2": "Co odemyká SSV Systémový režim?", "a_2": "S vypnutým SIPem a Authenticated Root umí Glyph připojit systémový APFS svazek, vyměnit ikony v /System/Applications i Finder v Docku (včetně celých složek najednou), ověřit zápis a rovnou uložit bootovací snapshot.", "q_3": "Jaké formáty ikon Glyph podporuje?", "a_3": "Přetáhni PNG, ICNS, JPG, TIFF, SVG, WebP nebo HEIC — Glyph umí obrázek automaticky oříznout do přesného macOS squircle tvaru s jemným stínem.", "q_4": "Dají se původní ikony kdykoli vrátit zpět?", "a_4": "Ano. Každá upravená aplikace, složka i SSV ikona (včetně originálních Finder PNG) má zálohu pro obnovení jedním klikem.", "studio_Moshi": "Plovoucí launcher ve stylu macOS 27 s auto Light & Dark režimem, 60 FPS scrollováním a bez tečky v Docku.", "studio_Aera": "Okamžité přetahování dvojklikem bez 500ms zpoždění pro macOS a OpenCore — přesně jako Windows Precision Touchpad.", "studio_LenSMC": "Moderní Lenovo SMC kext a nativní companion appka s detekcí 65+ modelů, DYTC profily a lokalizovaným HUD.", "studio_SharpScaler": "Lilu plugin a nativní ovládací aplikace pro Intel Pipe Scaler (SKL/KBL/CFL/ICL) s nativním HiDPI škálováním."}};
-    const htmlKeys = new Set(["dlHeading", "f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "SIP On & SSV Mode", "h1_1": "Change any", "h1_2": "macOS icon", "h1_3": "in seconds.", "heroSub": "Native icon customizer for apps, folders, and system packs.", "story1": "Swapping icons shouldn't take ten terminal commands.", "story2": "Drop an image or a whole icon folder. Glyph handles the rest.", "ctaDownload": "Download Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Releases", "metaRel": "Releases", "metaExtra": "SIP On & SSV Mode · 6 languages · MIT", "featHeading": "What's inside", "faqLink": "Issues on GitHub →", "dlHeading": "Get Glyph for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Apps", "tab_folders": "Folders", "tab_ssv": "System SSV", "f_1": "Classic &amp; macOS 26<br/>squircle mask", "ftag_1": "HIG", "f_2": "Works with SIP on", "ftag_2": "Safe", "f_3": "Apple app Dock<br/>launchers", "f_4": "Bulk SSV icon<br/>pack replace", "ftag_4": "1-click", "f_5": "Auto SSV mount<br/>&amp; snapshot", "f_6": "One-click restore", "f_7": "6 languages", "f_8": "Pure Swift", "ftag_8": "~2 MB", "q_1": "Do I need to turn off SIP?", "a_1": "No. Apps in /Applications, folders, drives, and Apple Dock launchers all work with SIP enabled.", "q_2": "What does SSV mode do?", "a_2": "With SIP and Authenticated Root off, Glyph swaps /System/Applications and Finder icons (single or whole folders), verifies every write, and commits the boot snapshot in one click.", "q_3": "Which image formats work?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP, and HEIC. You can auto-mask them into Classic or rounded macOS 26/27 shape.", "q_4": "Can I go back to original icons?", "a_4": "Yes. Backups are saved automatically so you can restore anytime.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "SIP On i SSV režim", "h1_1": "Změň každou", "h1_2": "ikonu v macOS", "h1_3": "za vteřinu.", "heroSub": "Nativní úprava ikon aplikací, složek i celých systémových balíčků.", "story1": "Výměna ikon by neměla znamenat deset příkazů v Terminálu.", "story2": "Přetáhni obrázek nebo celou složku. Glyph udělá zbytek.", "ctaDownload": "Stáhnout Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Všechny verze", "metaRel": "Verze", "metaExtra": "Se SIPem i bez · 6 jazyků · MIT", "featHeading": "Co umí", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Glyph pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Aplikace", "tab_folders": "Složky", "tab_ssv": "Systém SSV", "f_1": "Classic i macOS 26<br/>tvar ikony", "ftag_1": "HIG", "f_2": "Funguje se SIPem", "ftag_2": "Safe", "f_3": "Dock launchery<br/>pro Apple appky", "f_4": "Hromadná výměna<br/>SSV balíčků", "ftag_4": "1 klik", "f_5": "Auto SSV mount<br/>a snapshot", "f_6": "Obnova na 1 klik", "f_7": "6 jazyků", "f_8": "Čistý Swift", "ftag_8": "~2 MB", "q_1": "Musím vypínat SIP?", "a_1": "Ne. Aplikace v /Applications, složky, disky i Dock launchery pro Apple appky fungují se zapnutým SIPem.", "q_2": "Co umí SSV režim?", "a_2": "S vypnutým SIPem a Authenticated Root vymění ikony v /System/Applications i Finder (jednotlivě i hromadně ze složky), ověří zápis a rovnou uloží snapshot.", "q_3": "Jaké formáty bere?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP i HEIC. Umí je rovnou oříznout do klasického nebo zaobleného macOS 26/27 tvaru.", "q_4": "Jde to vrátit zpět?", "a_4": "Jo. Původní ikony se zálohují, takže je kdykoli vrátíš jedním klikem.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
+    const htmlKeys = new Set(["f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
     const cliText = "git clone https://github.com/ConradZn/Glyph && cd Glyph && ./build_app.sh";
 
     let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
