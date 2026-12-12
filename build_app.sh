@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_NAME="Glyph"
 BUNDLE_ID="io.github.conradzn.glyph"
-VERSION="1.0.0"
+VERSION="1.1.0"
 
 BUILD_DIR="$ROOT_DIR/build"
 APP_BUNDLE="$BUILD_DIR/$APP_NAME.app"
@@ -12,7 +12,7 @@ ASSETS_DIR="$ROOT_DIR/assets"
 
 echo "==> Building $APP_NAME (release)..."
 cd "$ROOT_DIR"
-swift build -c release
+swift build -c release -j 2
 
 BIN_PATH="$(swift build -c release --show-bin-path)/$APP_NAME"
 mkdir -p "$ASSETS_DIR"
@@ -64,14 +64,14 @@ EOF
 
 codesign --force --deep --sign - "$APP_BUNDLE"
 
-rm -f "$BUILD_DIR/Glyph-v1.0.zip" "$BUILD_DIR/Glyph-v1.0.dmg"
-ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$BUILD_DIR/Glyph-v1.0.zip"
+rm -f "$BUILD_DIR/Glyph-v1.1.zip" "$BUILD_DIR/Glyph-v1.1.dmg"
+ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$BUILD_DIR/Glyph-v1.1.zip"
 DMG_STAGING="/tmp/glyph_dmg_stage"
 rm -rf "$DMG_STAGING"
 mkdir -p "$DMG_STAGING"
 cp -R "$APP_BUNDLE" "$DMG_STAGING/Glyph.app"
 ln -s /Applications "$DMG_STAGING/Applications"
-hdiutil create -volname "Glyph" -srcfolder "$DMG_STAGING" -ov -format UDZO "$BUILD_DIR/Glyph-v1.0.dmg" >/dev/null
+hdiutil create -volname "Glyph" -srcfolder "$DMG_STAGING" -ov -format UDZO "$BUILD_DIR/Glyph-v1.1.dmg" >/dev/null
 rm -rf "$DMG_STAGING"
 
 echo "==> Built successfully: $APP_BUNDLE"

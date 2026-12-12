@@ -560,8 +560,45 @@
     .studio-card:hover .studio-arrow { transform: translate(2px, -2px); opacity: 1; }
     .studio-card p { font-size: 14px; line-height: 1.5; max-width: 400px; opacity: 0.78; }
 
+    .lang-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 6px 24px 86px;
+      text-align: center;
+    }
+    .lang-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 28px 18px;
+      margin-top: 44px;
+    }
+    .lang-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .lang-flag {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid rgba(17, 19, 24, 0.08);
+      box-shadow: 0 6px 18px rgba(17, 19, 24, 0.06);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .lang-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
     @media (max-width: 880px) {
       .features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .lang-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .faq-section { grid-template-columns: 1fr; gap: 20px; }
       .studio-card:nth-child(n) { grid-column: span 12; }
       .nav-pill { display: none; }
@@ -633,7 +670,7 @@
             <a href="https://github.com/ConradZn/Glyph/releases" target="_blank" rel="noopener" data-i18n="metaRel">Releases</a>
           </div>
           <div class="meta-row">
-            <span data-i18n="metaExtra">SIP On &amp; SSV Mode · 6 languages · MIT</span>
+            <span data-i18n="metaExtra">SIP On &amp; SSV Mode · 16 languages · MIT</span>
           </div>
         </div>
       </div>
@@ -683,7 +720,8 @@
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><circle cx="22" cy="22" r="14" stroke="#111" stroke-width="2.1"/><ellipse cx="22" cy="22" rx="6.5" ry="14" stroke="var(--accent)" stroke-width="2"/><path d="M9 22h26" stroke="#111" stroke-width="2"/></svg>
-        <div class="feat-title" data-i18n="f_7">6 languages</div>
+        <div class="feat-title" data-i18n="f_7">16 languages</div>
+        <span class="accent-pill" data-i18n="ftag_7">Auto OS</span>
       </div>
       <div class="feat-item">
         <svg class="feat-svg" viewBox="0 0 44 44" fill="none"><path d="M9 28c6.5 4.2 15.5 4.2 21.5-1.5 3.6-3.4 5-8.5 3.2-13.5-2.6 4.4-7.2 7.2-12.5 7.4 3.5-3.2 5.4-7.6 5.2-11.4-4 3.6-9.2 6.8-15.4 7.6 3.2 2.4 6.6 4.2 10.5 5.4-4.2 1.8-8.6 3.5-12.5 6Z" stroke="#111" stroke-width="2.1" stroke-linejoin="round"/><circle cx="32" cy="31" r="5" stroke="var(--accent)" stroke-width="2.1"/></svg>
@@ -727,6 +765,28 @@
         </div>
       </div>
       <a class="faq-contact" href="https://github.com/ConradZn/Glyph/issues" target="_blank" rel="noopener" data-i18n="faqLink">Issues on GitHub →</a>
+    </div>
+  </section>
+
+  <section class="lang-section" id="languages">
+    <h2 class="section-heading" style="margin-bottom:0;" data-i18n="langHeading">Supported Languages</h2>
+    <div class="lang-grid">
+      <div class="lang-item"><span class="lang-flag">🇺🇸</span><span class="lang-name">English</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇿</span><span class="lang-name">Čeština</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇰</span><span class="lang-name">Slovenčina</span></div>
+      <div class="lang-item"><span class="lang-flag">🇩🇪</span><span class="lang-name">Deutsch</span></div>
+      <div class="lang-item"><span class="lang-flag">🇫🇷</span><span class="lang-name">Français</span></div>
+      <div class="lang-item"><span class="lang-flag">🇪🇸</span><span class="lang-name">Español</span></div>
+      <div class="lang-item"><span class="lang-flag">🇮🇹</span><span class="lang-name">Italiano</span></div>
+      <div class="lang-item"><span class="lang-flag">🇵🇱</span><span class="lang-name">Polski</span></div>
+      <div class="lang-item"><span class="lang-flag">🇧🇷</span><span class="lang-name">Português</span></div>
+      <div class="lang-item"><span class="lang-flag">🇳🇱</span><span class="lang-name">Nederlands</span></div>
+      <div class="lang-item"><span class="lang-flag">🇸🇪</span><span class="lang-name">Svenska</span></div>
+      <div class="lang-item"><span class="lang-flag">🇹🇷</span><span class="lang-name">Türkçe</span></div>
+      <div class="lang-item"><span class="lang-flag">🇺🇦</span><span class="lang-name">Українська</span></div>
+      <div class="lang-item"><span class="lang-flag">🇯🇵</span><span class="lang-name">日本語</span></div>
+      <div class="lang-item"><span class="lang-flag">🇰🇷</span><span class="lang-name">한국어</span></div>
+      <div class="lang-item"><span class="lang-flag">🇨🇳</span><span class="lang-name">中文</span></div>
     </div>
   </section>
 
@@ -835,11 +895,11 @@
 
   <script>
     const shots = {"apps": "./screenshots/apps.png?v=3d5", "folders": "./screenshots/folders.png?v=3d5", "ssv": "./screenshots/ssv.png?v=3d5"};
-    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "SIP On & SSV Mode", "h1_1": "Change any", "h1_2": "macOS icon", "h1_3": "in seconds.", "heroSub": "Native icon customizer for apps, folders, and system packs.", "story1": "Swapping icons shouldn't take ten terminal commands.", "story2": "Drop an image or a whole icon folder. Glyph handles the rest.", "ctaDownload": "Download Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Releases", "metaRel": "Releases", "metaExtra": "SIP On & SSV Mode · 6 languages · MIT", "featHeading": "What's inside", "faqLink": "Issues on GitHub →", "dlHeading": "Get Glyph for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Apps", "tab_folders": "Folders", "tab_ssv": "System SSV", "f_1": "Classic &amp; macOS 26<br/>squircle mask", "ftag_1": "HIG", "f_2": "Works with SIP on", "ftag_2": "Safe", "f_3": "Apple app Dock<br/>launchers", "f_4": "Bulk SSV icon<br/>pack replace", "ftag_4": "1-click", "f_5": "Auto SSV mount<br/>&amp; snapshot", "f_6": "One-click restore", "f_7": "6 languages", "f_8": "Pure Swift", "ftag_8": "~2 MB", "q_1": "Do I need to turn off SIP?", "a_1": "No. Apps in /Applications, folders, drives, and Apple Dock launchers all work with SIP enabled.", "q_2": "What does SSV mode do?", "a_2": "With SIP and Authenticated Root off, Glyph swaps /System/Applications and Finder icons (single or whole folders), verifies every write, and commits the boot snapshot in one click.", "q_3": "Which image formats work?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP, and HEIC. You can auto-mask them into Classic or rounded macOS 26/27 shape.", "q_4": "Can I go back to original icons?", "a_4": "Yes. Backups are saved automatically so you can restore anytime.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "SIP On i SSV režim", "h1_1": "Změň každou", "h1_2": "ikonu v macOS", "h1_3": "za vteřinu.", "heroSub": "Nativní úprava ikon aplikací, složek i celých systémových balíčků.", "story1": "Výměna ikon by neměla znamenat deset příkazů v Terminálu.", "story2": "Přetáhni obrázek nebo celou složku. Glyph udělá zbytek.", "ctaDownload": "Stáhnout Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Všechny verze", "metaRel": "Verze", "metaExtra": "Se SIPem i bez · 6 jazyků · MIT", "featHeading": "Co umí", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Glyph pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Aplikace", "tab_folders": "Složky", "tab_ssv": "Systém SSV", "f_1": "Classic i macOS 26<br/>tvar ikony", "ftag_1": "HIG", "f_2": "Funguje se SIPem", "ftag_2": "Safe", "f_3": "Dock launchery<br/>pro Apple appky", "f_4": "Hromadná výměna<br/>SSV balíčků", "ftag_4": "1 klik", "f_5": "Auto SSV mount<br/>a snapshot", "f_6": "Obnova na 1 klik", "f_7": "6 jazyků", "f_8": "Čistý Swift", "ftag_8": "~2 MB", "q_1": "Musím vypínat SIP?", "a_1": "Ne. Aplikace v /Applications, složky, disky i Dock launchery pro Apple appky fungují se zapnutým SIPem.", "q_2": "Co umí SSV režim?", "a_2": "S vypnutým SIPem a Authenticated Root vymění ikony v /System/Applications i Finder (jednotlivě i hromadně ze složky), ověří zápis a rovnou uloží snapshot.", "q_3": "Jaké formáty bere?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP i HEIC. Umí je rovnou oříznout do klasického nebo zaobleného macOS 26/27 tvaru.", "q_4": "Jde to vrátit zpět?", "a_4": "Jo. Původní ikony se zálohují, takže je kdykoli vrátíš jedním klikem.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
+    const i18n = {"en": {"navPreview": "Preview", "navFeatures": "Features", "osPill": "SIP On & SSV Mode", "h1_1": "Change any", "h1_2": "macOS icon", "h1_3": "in seconds.", "heroSub": "Native icon customizer for apps, folders, and system packs.", "story1": "Swapping icons shouldn't take ten terminal commands.", "story2": "Drop an image or a whole icon folder. Glyph handles the rest.", "ctaDownload": "Download Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Releases", "metaRel": "Releases", "metaExtra": "SIP On & SSV Mode · 16 languages · MIT", "featHeading": "What's inside", "langHeading": "Supported Languages", "faqLink": "Issues on GitHub →", "dlHeading": "Get Glyph for macOS", "copyBtn": "Copy", "copiedBtn": "Copied", "footerNote": "Made for macOS by ConradZn.", "studioHeading": "More apps", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filters", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Apps", "tab_folders": "Folders", "tab_ssv": "System SSV", "f_1": "Classic &amp; macOS 26<br/>squircle mask", "ftag_1": "HIG", "f_2": "Works with SIP on", "ftag_2": "Safe", "f_3": "Apple app Dock<br/>launchers", "f_4": "Bulk SSV icon<br/>pack replace", "ftag_4": "1-click", "f_5": "Auto SSV mount<br/>&amp; snapshot", "f_6": "One-click restore", "f_7": "16 languages", "ftag_7": "Auto OS", "f_8": "Pure Swift", "ftag_8": "~2 MB", "q_1": "Do I need to turn off SIP?", "a_1": "No. Apps in /Applications, folders, drives, and Apple Dock launchers all work with SIP enabled.", "q_2": "What does SSV mode do?", "a_2": "With SIP and Authenticated Root off, Glyph swaps /System/Applications and Finder icons (single or whole folders), verifies every write, and commits the boot snapshot in one click.", "q_3": "Which image formats work?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP, and HEIC. You can auto-mask them into Classic or rounded macOS 26/27 shape.", "q_4": "Can I go back to original icons?", "a_4": "Yes. Backups are saved automatically so you can restore anytime.", "studio_Moshi": "Floating app launcher for macOS. Fast, light, no clutter.", "studio_Aera": "0 ms trackpad drag release on macOS and OpenCore.", "studio_LenSMC": "Lenovo SMC kext and app for thermals, battery cap, and Fn HUDs.", "studio_SharpScaler": "Live Intel Pipe Scaler filters and native HiDPI for Intel graphics."}, "cs": {"navPreview": "Ukázka", "navFeatures": "Funkce", "osPill": "SIP On i SSV režim", "h1_1": "Změň každou", "h1_2": "ikonu v macOS", "h1_3": "za vteřinu.", "heroSub": "Nativní úprava ikon aplikací, složek i celých systémových balíčků.", "story1": "Výměna ikon by neměla znamenat deset příkazů v Terminálu.", "story2": "Přetáhni obrázek nebo celou složku. Glyph udělá zbytek.", "ctaDownload": "Stáhnout Glyph", "ctaGithub": "GitHub", "metaReq": "macOS 13+", "metaVer": "v1.1.0", "metaAlt": "Všechny verze", "metaRel": "Verze", "metaExtra": "Se SIPem i bez · 16 jazyků · MIT", "featHeading": "Co umí", "langHeading": "Podporované jazyky", "faqLink": "Napsat na GitHub →", "dlHeading": "Stáhnout Glyph pro macOS", "copyBtn": "Kopírovat", "copiedBtn": "Hotovo", "footerNote": "Pro macOS od ConradZn.", "studioHeading": "Další appky", "studioOpen": "Open Source", "matrixSub": "PS_CTRL_1_A · PS_WIN_POS · PS_WIN_SZ", "mCol1": "Intel iGPU", "mCol3": "Filtry", "mCol4": "1:1 & Integer", "mCol5": "HW Nearest", "tab_apps": "Aplikace", "tab_folders": "Složky", "tab_ssv": "Systém SSV", "f_1": "Classic i macOS 26<br/>tvar ikony", "ftag_1": "HIG", "f_2": "Funguje se SIPem", "ftag_2": "Safe", "f_3": "Dock launchery<br/>pro Apple appky", "f_4": "Hromadná výměna<br/>SSV balíčků", "ftag_4": "1 klik", "f_5": "Auto SSV mount<br/>a snapshot", "f_6": "Obnova na 1 klik", "f_7": "16 jazyků", "ftag_7": "Auto OS", "f_8": "Čistý Swift", "ftag_8": "~2 MB", "q_1": "Musím vypínat SIP?", "a_1": "Ne. Aplikace v /Applications, složky, disky i Dock launchery pro Apple appky fungují se zapnutým SIPem.", "q_2": "Co umí SSV režim?", "a_2": "S vypnutým SIPem a Authenticated Root vymění ikony v /System/Applications i Finder (jednotlivě i hromadně ze složky), ověří zápis a rovnou uloží snapshot.", "q_3": "Jaké formáty bere?", "a_3": "PNG, ICNS, JPG, TIFF, SVG, WebP i HEIC. Umí je rovnou oříznout do klasického nebo zaobleného macOS 26/27 tvaru.", "q_4": "Jde to vrátit zpět?", "a_4": "Jo. Původní ikony se zálohují, takže je kdykoli vrátíš jedním klikem.", "studio_Moshi": "Plovoucí launcher aplikací pro macOS. Rychlý, lehký, bez balastu.", "studio_Aera": "Okamžité 0 ms puštění při tažení na trackpadu pro macOS a OpenCore.", "studio_LenSMC": "Lenovo SMC kext a appka pro teploty, limit baterie a Fn HUD.", "studio_SharpScaler": "Živé filtry Intel Pipe Scaleru a nativní HiDPI pro Intel grafiky."}};
     const htmlKeys = new Set(["f_1", "f_2", "f_3", "f_4", "f_5", "f_6", "f_7", "f_8"]);
     const cliText = "git clone https://github.com/ConradZn/Glyph && cd Glyph && ./build_app.sh";
 
-    let lang = (navigator.language || "en").toLowerCase().startsWith("cs") ? "cs" : "en";
+    let lang = "en";
 
     function applyLang(l) {
       lang = l;
