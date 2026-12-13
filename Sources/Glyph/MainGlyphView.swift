@@ -181,10 +181,12 @@ struct MainGlyphView: View {
                         .padding(.vertical, 7)
                         .background(
                             Capsule(style: .continuous)
-                                .fill(isSelected ? AnyShapeStyle(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.clear))
+                                .fill(isSelected ? AnyShapeStyle(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.white.opacity(0.001)))
                         )
+                        .contentShape(Capsule(style: .continuous))
                     }
                     .buttonStyle(.plain)
+                    .contentShape(Capsule(style: .continuous))
                 }
             }
             .padding(4)
@@ -282,14 +284,16 @@ struct MainGlyphView: View {
                                     .padding(.vertical, 6)
                                     .background(
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(isSel ? GlyphPalette.violet.opacity(0.22) : Color.clear)
+                                            .fill(isSel ? GlyphPalette.violet.opacity(0.22) : Color.white.opacity(0.001))
                                     )
                                     .overlay(
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
                                             .strokeBorder(isSel ? GlyphPalette.violet.opacity(0.45) : Color.clear, lineWidth: 1)
                                     )
+                                    .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                                 }
                                 .buttonStyle(.plain)
+                                .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                             }
                         }
                     }
@@ -341,6 +345,13 @@ struct MainGlyphView: View {
                                     selection: $engine.squircleStyle,
                                     classicLabel: t.squircleStyleClassic,
                                     tahoeLabel: t.squircleStyleTahoe
+                                )
+
+                                IconBackdropPicker(
+                                    selection: $engine.iconBackdrop,
+                                    originalLabel: t.iconBackdropOriginal,
+                                    whiteLabel: t.iconBackdropWhite,
+                                    darkLabel: t.iconBackdropDark
                                 )
                             }
                         }
@@ -1514,7 +1525,73 @@ private struct SquircleStylePicker: View {
             .padding(.vertical, 6.5)
             .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(bg))
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(border, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+    }
+}
+
+/// Three-option segmented selector for PNG tile background: Original, White macOS Icon, or Black macOS Icon.
+private struct IconBackdropPicker: View {
+    @Binding var selection: IconBackdropMode
+    let originalLabel: String
+    let whiteLabel: String
+    let darkLabel: String
+
+    var body: some View {
+        HStack(spacing: 6) {
+            modeButton(.original, label: originalLabel)
+            modeButton(.white, label: whiteLabel)
+            modeButton(.dark, label: darkLabel)
+        }
+    }
+
+    private func modeButton(_ mode: IconBackdropMode, label: String) -> some View {
+        let active = (selection == mode)
+        let fg: Color = active ? GlyphPalette.obsidian : GlyphPalette.textSecondary
+        let bg: Color = active ? GlyphPalette.lilac : GlyphPalette.surface
+        let border: Color = active ? GlyphPalette.lilac : GlyphPalette.border
+
+        return Button {
+            selection = mode
+        } label: {
+            HStack(spacing: 6) {
+                swatch(for: mode)
+                Text(label)
+                    .font(.system(size: 11.5, weight: .semibold))
+                    .foregroundColor(fg)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6.5)
+            .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(bg))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).strokeBorder(border, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+    }
+
+    @ViewBuilder
+    private func swatch(for mode: IconBackdropMode) -> some View {
+        switch mode {
+        case .original:
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(LinearGradient(colors: [Color.white.opacity(0.35), Color.black.opacity(0.35)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.white.opacity(0.35), lineWidth: 1))
+                .frame(width: 13, height: 13)
+        case .white:
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color.white)
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.black.opacity(0.22), lineWidth: 1))
+                .frame(width: 13, height: 13)
+        case .dark:
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .fill(Color(red: 0.09, green: 0.09, blue: 0.11))
+                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.white.opacity(0.40), lineWidth: 1))
+                .frame(width: 13, height: 13)
+        }
     }
 }
