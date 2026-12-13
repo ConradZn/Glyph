@@ -10,6 +10,14 @@ enum SquircleStyle: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
+enum IconBackdropMode: String, CaseIterable, Identifiable {
+    case original = "original"
+    case white = "white"
+    case dark = "dark"
+
+    var id: String { rawValue }
+}
+
 struct InstalledAppItem: Identifiable, Hashable {
     let id: String
     let name: String
@@ -76,6 +84,9 @@ final class GlyphIconEngine: ObservableObject {
     @Published var squircleStyle: SquircleStyle {
         didSet { UserDefaults.standard.set(squircleStyle.rawValue, forKey: "Glyph.squircleStyle") }
     }
+    @Published var iconBackdrop: IconBackdropMode {
+        didSet { UserDefaults.standard.set(iconBackdrop.rawValue, forKey: "Glyph.iconBackdrop") }
+    }
     @Published var userApps: [InstalledAppItem] = []
     @Published var systemApps: [InstalledAppItem] = []
     @Published var backups: [BackupRecord] = []
@@ -133,6 +144,12 @@ final class GlyphIconEngine: ObservableObject {
             self.squircleStyle = parsedStyle
         } else {
             self.squircleStyle = .macOS26
+        }
+        if let savedBackdrop = UserDefaults.standard.string(forKey: "Glyph.iconBackdrop"),
+           let parsedBackdrop = IconBackdropMode(rawValue: savedBackdrop) {
+            self.iconBackdrop = parsedBackdrop
+        } else {
+            self.iconBackdrop = .original
         }
         loadBackups()
         refreshSIPStatus()
@@ -213,11 +230,54 @@ final class GlyphIconEngine: ObservableObject {
             .cgPath
     }
 
-    /// Renders any input image into a crisp 1024×1024 Apple continuous squircle with HIG 824/1024 padding & clean shadow.
-    func prepareIconImage(_ source: NSImage, applySquircle: Bool, style: SquircleStyle? = nil) -> NSImage {
+    /// Crops transparent margins from a PNG so logos sit centered at ideal proportions on White/Black icon tiles.
+    private func trimmedCGImage(from source: NSImage) -> CGImage? {
+        var proposed = CGRect(origin: .zero, size: source.size)
+        guard let cg = source.cgImage(forProposedRect: &proposed, context: nil, hints: nil) else { return nil }
+        let w = cg.width, h = cg.height
+        guard w > 4 && h > 4 else { return cg }
+
+        // Fast alpha scan on a 256px max proxy to find tight visible bounds in <1 ms
+        let maxScan = 256
+        let scale = min(1.0, Double(maxScan) / Double(max(w, h)))
+        let sw = max(1, Int(round(Double(w) * scale)))
+        let sh = max(1, Int(round(Double(h) * scale)))
+        var pixels = [UInt8](repeating: 0, count: sw * sh * 4)
+        let cs = CGColorSpaceCreateDeviceRGB()
+        guard let scanCtx = CGContext(
+            data: &pixels, width: sw, height: sh, bitsPerComponent: 8, bytesPerRow: sw * 4,
+            space: cs, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ) else { return cg }
+        scanCtx.draw(cg, in: CGRect(x: 0, y: 0, width: sw, height: sh))
+
+        var minX = sw, maxX = -1, minY = sh, maxY = -1
+        for y in 0..<sh {
+            let row = y * sw * 4
+            for x in 0..<sw {
+                if pixels[row + x * 4 + 3] > 12 {
+                    if x < minX { minX = x }
+                    if x > maxX { maxX = x }
+                    if y < minY { minY = y }
+                    if y > maxY { maxY = y }
+                }
+            }
+        }
+        guard maxX >= minX, maxY >= minY else { return cg }
+        let cropX = max(0, Int(floor(Double(minX) / scale)) - 1)
+        let cropY = max(0, Int(floor(Double(minY) / scale)) - 1)
+        let cropW = min(w - cropX, Int(ceil(Double(maxX - minX + 1) / scale)) + 2)
+        let cropH = min(h - cropY, Int(ceil(Double(maxY - minY + 1) / scale)) + 2)
+        guard cropW > 0, cropH > 0, (cropW < w || cropH < h) else { return cg }
+        return cg.cropping(to: CGRect(x: cropX, y: cropY, width: cropW, height: cropH)) ?? cg
+    }
+
+    /// Renders any input image into a crisp 1024×1024 Apple continuous squircle with HIG 824/1024 padding,
+    /// optional White / Black macOS tile backdrop for transparent PNG logos, & clean shadow.
+    func prepareIconImage(_ source: NSImage, applySquircle: Bool, style: SquircleStyle? = nil, backdrop: IconBackdropMode? = nil) -> NSImage {
         let size: CGFloat = 1024
         guard applySquircle else { return source }
         let chosenStyle = style ?? self.squircleStyle
+        let chosenBackdrop = backdrop ?? self.iconBackdrop
 
         return NSImage(size: NSSize(width: size, height: size), flipped: false) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
@@ -244,23 +304,113 @@ final class GlyphIconEngine: ObservableObject {
             ctx.fillPath()
             ctx.restoreGState()
 
-            // Aspect-fill source image clipped inside Apple's continuous squircle
+            // Clip inside Apple's continuous squircle
             ctx.saveGState()
             ctx.addPath(path)
             ctx.clip()
 
-            let srcSize = source.size
-            if srcSize.width > 0 && srcSize.height > 0 {
-                let scale = max(tileRect.width / srcSize.width, tileRect.height / srcSize.height)
-                let drawW = srcSize.width * scale
-                let drawH = srcSize.height * scale
-                let drawRect = CGRect(
-                    x: tileRect.midX - drawW / 2,
-                    y: tileRect.midY - drawH / 2,
-                    width: drawW,
-                    height: drawH
+            switch chosenBackdrop {
+            case .white:
+                // Authentic Apple macOS Light tile gradient (#FFFFFF -> #F1F2F6)
+                let bgCols = [
+                    CGColor(colorSpace: cs, components: [1.000, 1.000, 1.000, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.968, 0.971, 0.980, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.933, 0.938, 0.952, 1.0])!
+                ] as CFArray
+                let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.55, 1.0])!
+                ctx.drawLinearGradient(
+                    bgGrad,
+                    start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                    end: CGPoint(x: tileRect.midX, y: tileRect.minY),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
                 )
-                source.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+
+                // Draw trimmed PNG logo centered inside safe padding with subtle depth shadow
+                let contentBox = tileRect.insetBy(dx: tileRect.width * 0.16, dy: tileRect.height * 0.16)
+                if let trimmed = self.trimmedCGImage(from: source) {
+                    let iw = CGFloat(trimmed.width), ih = CGFloat(trimmed.height)
+                    let scale = min(contentBox.width / iw, contentBox.height / ih)
+                    let drawW = iw * scale, drawH = ih * scale
+                    let drawRect = CGRect(
+                        x: tileRect.midX - drawW / 2,
+                        y: tileRect.midY - drawH / 2,
+                        width: drawW,
+                        height: drawH
+                    )
+                    ctx.saveGState()
+                    ctx.setShadow(
+                        offset: CGSize(width: 0, height: -10),
+                        blur: 18,
+                        color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.14])!
+                    )
+                    ctx.draw(trimmed, in: drawRect)
+                    ctx.restoreGState()
+                }
+
+            case .dark:
+                // Authentic Apple macOS Dark Mode obsidian/graphite tile (#2A2A2E -> #19191C -> #0E0E10)
+                let bgCols = [
+                    CGColor(colorSpace: cs, components: [0.168, 0.168, 0.184, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.102, 0.102, 0.114, 1.0])!,
+                    CGColor(colorSpace: cs, components: [0.055, 0.055, 0.063, 1.0])!
+                ] as CFArray
+                let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.52, 1.0])!
+                ctx.drawLinearGradient(
+                    bgGrad,
+                    start: CGPoint(x: tileRect.midX, y: tileRect.maxY),
+                    end: CGPoint(x: tileRect.midX, y: tileRect.minY),
+                    options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+                )
+                // Soft overhead satin diffuse sheen
+                let sheenCenter = CGPoint(x: tileRect.midX, y: tileRect.maxY - tileRect.height * 0.12)
+                let sheenCols = [
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.09])!,
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.00])!
+                ] as CFArray
+                let sheen = CGGradient(colorsSpace: cs, colors: sheenCols, locations: [0.0, 1.0])!
+                ctx.drawRadialGradient(
+                    sheen,
+                    startCenter: sheenCenter, startRadius: 0,
+                    endCenter: sheenCenter, endRadius: tileRect.width * 0.65,
+                    options: [.drawsAfterEndLocation]
+                )
+
+                // Draw trimmed PNG logo centered inside safe padding with crisp drop shadow
+                let contentBox = tileRect.insetBy(dx: tileRect.width * 0.16, dy: tileRect.height * 0.16)
+                if let trimmed = self.trimmedCGImage(from: source) {
+                    let iw = CGFloat(trimmed.width), ih = CGFloat(trimmed.height)
+                    let scale = min(contentBox.width / iw, contentBox.height / ih)
+                    let drawW = iw * scale, drawH = ih * scale
+                    let drawRect = CGRect(
+                        x: tileRect.midX - drawW / 2,
+                        y: tileRect.midY - drawH / 2,
+                        width: drawW,
+                        height: drawH
+                    )
+                    ctx.saveGState()
+                    ctx.setShadow(
+                        offset: CGSize(width: 0, height: -14),
+                        blur: 24,
+                        color: CGColor(colorSpace: cs, components: [0, 0, 0, 0.55])!
+                    )
+                    ctx.draw(trimmed, in: drawRect)
+                    ctx.restoreGState()
+                }
+
+            case .original:
+                let srcSize = source.size
+                if srcSize.width > 0 && srcSize.height > 0 {
+                    let scale = max(tileRect.width / srcSize.width, tileRect.height / srcSize.height)
+                    let drawW = srcSize.width * scale
+                    let drawH = srcSize.height * scale
+                    let drawRect = CGRect(
+                        x: tileRect.midX - drawW / 2,
+                        y: tileRect.midY - drawH / 2,
+                        width: drawW,
+                        height: drawH
+                    )
+                    source.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
+                }
             }
 
             if chosenStyle == .macOS26 {
@@ -271,12 +421,16 @@ final class GlyphIconEngine: ObservableObject {
                 ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 1])!)
                 ctx.strokePath()
                 ctx.setBlendMode(.sourceIn)
-                let rimCols = [
+                let rimCols: [CGColor] = chosenBackdrop == .white ? [
+                    CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.90])!,
+                    CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.05])!,
+                    CGColor(colorSpace: cs, components: [0.0, 0.0, 0.0, 0.12])!
+                ] : [
                     CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.42])!,
                     CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.10])!,
                     CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.24])!
-                ] as CFArray
-                let rimGrad = CGGradient(colorsSpace: cs, colors: rimCols, locations: [0.0, 0.52, 1.0])!
+                ]
+                let rimGrad = CGGradient(colorsSpace: cs, colors: rimCols as CFArray, locations: [0.0, 0.52, 1.0])!
                 ctx.drawLinearGradient(
                     rimGrad,
                     start: CGPoint(x: tileRect.minX, y: tileRect.maxY),
@@ -287,7 +441,10 @@ final class GlyphIconEngine: ObservableObject {
             } else {
                 // Classic subtle inner rim
                 ctx.addPath(path)
-                ctx.setStrokeColor(CGColor(colorSpace: cs, components: [1, 1, 1, 0.18])!)
+                let rimCol = chosenBackdrop == .white
+                    ? CGColor(colorSpace: cs, components: [0, 0, 0, 0.09])!
+                    : CGColor(colorSpace: cs, components: [1, 1, 1, 0.18])!
+                ctx.setStrokeColor(rimCol)
                 ctx.setLineWidth(10.0)
                 ctx.strokePath()
             }
