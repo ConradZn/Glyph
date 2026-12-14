@@ -112,9 +112,9 @@ enum GlyphIcon {
 
             // Authentic macOS Dark Mode icon graphite grey (#2E2E31 -> #202022 -> #141416)
             let bgCols = [
-                CGColor(colorSpace: cs, components: [0.180, 0.180, 0.192, 1.0])!,
-                CGColor(colorSpace: cs, components: [0.125, 0.125, 0.133, 1.0])!,
-                CGColor(colorSpace: cs, components: [0.078, 0.078, 0.086, 1.0])!
+                CGColor(colorSpace: cs, components: [0.165, 0.165, 0.180, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.095, 0.095, 0.106, 1.0])!,
+                CGColor(colorSpace: cs, components: [0.038, 0.038, 0.044, 1.0])!
             ] as CFArray
             let bgGrad = CGGradient(colorsSpace: cs, colors: bgCols, locations: [0.0, 0.52, 1.0])!
             ctx.drawLinearGradient(
@@ -142,8 +142,8 @@ enum GlyphIcon {
             // Subtle PrismUI V3 bottom atmospheric gradient wash (wallpaper ice-blue -> mist -> warm amber, weak & refined)
             let leftGlowCenter = CGPoint(x: tileRect.minX + tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
             let leftGlowCols = [
-                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.28])!,
-                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.10])!,
+                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!,
+                CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!,
                 CGColor(colorSpace: cs, components: [0.29, 0.66, 1.00, 0.00])!
             ] as CFArray
             let leftGlow = CGGradient(colorsSpace: cs, colors: leftGlowCols, locations: [0.0, 0.48, 1.0])!
@@ -156,7 +156,7 @@ enum GlyphIcon {
 
             let midGlowCenter = CGPoint(x: tileRect.midX, y: tileRect.minY - tileRect.height * 0.04)
             let midGlowCols = [
-                CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.13])!,
+                CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.00])!,
                 CGColor(colorSpace: cs, components: [0.88, 0.93, 1.00, 0.00])!
             ] as CFArray
             let midGlow = CGGradient(colorsSpace: cs, colors: midGlowCols, locations: [0.0, 1.0])!
@@ -169,8 +169,8 @@ enum GlyphIcon {
 
             let rightGlowCenter = CGPoint(x: tileRect.maxX - tileRect.width * 0.22, y: tileRect.minY - tileRect.height * 0.02)
             let rightGlowCols = [
-                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.28])!,
-                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.10])!,
+                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!,
+                CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!,
                 CGColor(colorSpace: cs, components: [0.95, 0.57, 0.24, 0.00])!
             ] as CFArray
             let rightGlow = CGGradient(colorsSpace: cs, colors: rightGlowCols, locations: [0.0, 0.48, 1.0])!
