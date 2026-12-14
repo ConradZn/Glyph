@@ -7,7 +7,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
-        NSApp.applicationIconImage = GlyphIcon.fullColorNSImage(size: 512, padded: true)
+        if let url = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+           let img = NSImage(contentsOf: url) {
+            NSApp.applicationIconImage = img
+        } else {
+            NSApp.applicationIconImage = GlyphIcon.fullColorNSImage(size: 512, padded: true)
+        }
 
         let root = MainGlyphView(engine: engine)
         let hosting = NSHostingController(rootView: root)
