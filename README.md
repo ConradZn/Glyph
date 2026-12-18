@@ -77,7 +77,7 @@ Successor to *MOIC-macOS-Icon-Changer*, Glyph adapts automatically to your syste
 
 ## Installation
 
-1. Download **`Glyph-v1.0.dmg`** from [Releases](https://github.com/ConradZn/Glyph/releases/latest) and move **Glyph.app** into `/Applications`.
+1. Download **`Glyph-v1.1.dmg`** from [Releases](https://github.com/ConradZn/Glyph/releases/latest) and move **Glyph.app** into `/Applications`.
 2. Open **Glyph** (for ad-hoc signed builds, right-click → **Open** or approve in *System Settings → Privacy & Security*).
 
 ### Optional: SSV System Mode

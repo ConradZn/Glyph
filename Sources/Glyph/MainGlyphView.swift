@@ -478,10 +478,11 @@ struct MainGlyphView: View {
                             } label: {
                                 Text(t.restoreOriginal)
                                     .font(.system(size: 12.5, weight: .semibold))
-                                    .foregroundColor(GlyphPalette.textSecondary)
+                                    .foregroundColor(GlyphPalette.textPrimary)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 9)
                                     .background(GlyphPalette.surface2, in: RoundedRectangle(cornerRadius: 11))
+                                    .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(GlyphPalette.borderBright, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
                         }
@@ -559,6 +560,7 @@ struct MainGlyphView: View {
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)
                             .background(GlyphPalette.violet.opacity(0.15), in: RoundedRectangle(cornerRadius: 11))
+                            .overlay(RoundedRectangle(cornerRadius: 11).strokeBorder(GlyphPalette.violet.opacity(0.38), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
 
@@ -646,10 +648,13 @@ struct MainGlyphView: View {
                                 } label: {
                                     Text(copiedCmds ? t.copiedLabel : t.copyCommands)
                                         .font(.system(size: 11.5, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(GlyphPalette.obsidian)
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
-                                        .background(GlyphPalette.violet, in: Capsule())
+                                        .background(
+                                            LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                            in: Capsule()
+                                        )
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -730,10 +735,13 @@ struct MainGlyphView: View {
                                             Text(t.chooseFile)
                                         }
                                         .font(.system(size: 12, weight: .semibold))
-                                        .foregroundColor(.white)
+                                        .foregroundColor(GlyphPalette.obsidian)
                                         .padding(.horizontal, 13)
                                         .padding(.vertical, 7)
-                                        .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 9))
+                                        .background(
+                                            LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                            in: RoundedRectangle(cornerRadius: 9)
+                                        )
                                     }
                                     .buttonStyle(.plain)
                                 }
@@ -802,7 +810,7 @@ struct MainGlyphView: View {
                                                 Text(t.rebootNowBtn)
                                             }
                                             .font(.system(size: 12.5, weight: .bold))
-                                            .foregroundColor(.white)
+                                            .foregroundColor(GlyphPalette.obsidian)
                                             .padding(.horizontal, 15)
                                             .padding(.vertical, 9)
                                             .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
@@ -873,10 +881,13 @@ struct MainGlyphView: View {
                             Text(t.bulkChooseFolder)
                         }
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(GlyphPalette.obsidian)
                         .padding(.horizontal, 14)
                         .padding(.vertical, 8)
-                        .background(GlyphPalette.violet, in: RoundedRectangle(cornerRadius: 10))
+                        .background(
+                            LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                            in: RoundedRectangle(cornerRadius: 10)
+                        )
                     }
                     .buttonStyle(.plain)
                 }
@@ -948,7 +959,7 @@ struct MainGlyphView: View {
                         } label: {
                             Text(t.bulkClearAll)
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(GlyphPalette.textMuted)
+                                .foregroundColor(GlyphPalette.textSecondary)
                         }
                         .buttonStyle(.plain)
                     }
@@ -977,7 +988,7 @@ struct MainGlyphView: View {
                                     Text(t.rebootNowBtn)
                                 }
                                 .font(.system(size: 12.5, weight: .bold))
-                                .foregroundColor(.white)
+                                .foregroundColor(GlyphPalette.obsidian)
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 10)
                                 .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 11))
@@ -1062,10 +1073,13 @@ struct MainGlyphView: View {
                     Button { engine.flushIconCacheAndRestartDock() } label: {
                         Text(t.flushDockBtn)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(GlyphPalette.obsidian)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 8)
-                            .background(GlyphPalette.violet, in: Capsule())
+                            .background(
+                                LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                in: Capsule()
+                            )
                     }
                     .buttonStyle(.plain)
                 }
@@ -1159,10 +1173,13 @@ struct MainGlyphView: View {
                     Button { pickIconImage() } label: {
                         Text(t.chooseFile)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(.white)
+                            .foregroundColor(GlyphPalette.obsidian)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 7)
-                            .background(GlyphPalette.violet.opacity(0.85), in: Capsule())
+                            .background(
+                                LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing),
+                                in: Capsule()
+                            )
                     }
                     .buttonStyle(.plain)
                 }
@@ -1443,7 +1460,7 @@ private struct SystemAppRemoveCard: View {
                                 Text(t.rebootNowBtn)
                             }
                             .font(.system(size: 12.5, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(GlyphPalette.obsidian)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 9)
                             .background(GlyphPalette.emerald, in: RoundedRectangle(cornerRadius: 10))
