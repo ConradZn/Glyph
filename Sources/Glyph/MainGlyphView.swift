@@ -59,179 +59,131 @@ struct MainGlyphView: View {
     }
 
     var body: some View {
-        ZStack {
-            GlyphPalette.obsidian.ignoresSafeArea()
+        NavigationSplitView {
+            List(selection: Binding<GlyphTab?>(
+                get: { selectedTab },
+                set: { if let v = $0 { selectedTab = v } }
+            )) {
+                HStack(spacing: 11) {
+                    Image(nsImage: NSApp.applicationIconImage)
+                        .resizable()
+                        .interpolation(.high)
+                        .frame(width: 40, height: 40)
 
-            RadialGradient(
-                colors: [GlyphPalette.prismCyan.opacity(0.068), Color.clear],
-                center: .bottomLeading,
-                startRadius: 10,
-                endRadius: 520
-            )
-            .ignoresSafeArea()
+                    VStack(alignment: .leading, spacing: 1.5) {
+                        Text("Glyph")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.primary)
+                        Text("v1.1 · ConradZn")
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 4)
+                .listRowSeparator(.hidden)
 
-            RadialGradient(
-                colors: [GlyphPalette.prismMist.opacity(0.052), Color.clear],
-                center: .bottom,
-                startRadius: 8,
-                endRadius: 380
-            )
-            .ignoresSafeArea()
+                Section("Customize") {
+                    ForEach([GlyphTab.apps, .folders, .systemSSV]) { tab in
+                        sidebarRow(tab).tag(tab)
+                    }
+                }
 
-            RadialGradient(
-                colors: [GlyphPalette.prismPeach.opacity(0.058), Color.clear],
-                center: .bottomTrailing,
-                startRadius: 10,
-                endRadius: 520
-            )
-            .ignoresSafeArea()
-
+                Section("System") {
+                    sidebarRow(.settings).tag(GlyphTab.settings)
+                }
+            }
+            .listStyle(.sidebar)
+            .navigationSplitViewColumnWidth(min: 205, ideal: 220, max: 245)
+        } detail: {
             VStack(spacing: 0) {
-                topNavBar
-                    .padding(.top, 28)
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 12)
-
                 if !engine.statusMessage.isEmpty {
                     HStack(spacing: 8) {
                         Image(systemName: engine.statusIsError ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                             .foregroundColor(engine.statusIsError ? GlyphPalette.rose : GlyphPalette.emerald)
                         Text(engine.statusMessage)
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundColor(GlyphPalette.textPrimary)
+                            .foregroundStyle(.primary)
                         Spacer()
                         Button { engine.statusMessage = "" } label: {
                             Image(systemName: "xmark")
                                 .font(.system(size: 10, weight: .bold))
-                                .foregroundColor(GlyphPalette.textSecondary)
+                                .foregroundStyle(.secondary)
                         }
                         .buttonStyle(.plain)
                     }
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
                             .fill((engine.statusIsError ? GlyphPalette.rose : GlyphPalette.emerald).opacity(0.13))
-                            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder((engine.statusIsError ? GlyphPalette.rose : GlyphPalette.emerald).opacity(0.35), lineWidth: 1))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder((engine.statusIsError ? GlyphPalette.rose : GlyphPalette.emerald).opacity(0.32), lineWidth: 0.75))
                     )
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 10)
+                    .padding(.top, 12)
                 }
 
                 Group {
                     switch selectedTab {
                     case .apps:
-                        appsTab
+                        appsTab.padding(.top, 14)
                     case .folders:
-                        ScrollView(.vertical, showsIndicators: false) { foldersTab.padding(.bottom, 22) }
+                        ScrollView(.vertical, showsIndicators: false) { foldersTab.padding(.vertical, 16) }
                     case .systemSSV:
-                        ScrollView(.vertical, showsIndicators: false) { systemSSVTab.padding(.bottom, 22) }
+                        ScrollView(.vertical, showsIndicators: false) { systemSSVTab.padding(.vertical, 16) }
                     case .settings:
-                        ScrollView(.vertical, showsIndicators: false) { settingsTab.padding(.bottom, 22) }
+                        ScrollView(.vertical, showsIndicators: false) { settingsTab.padding(.vertical, 16) }
                     }
                 }
                 .padding(.horizontal, 20)
+                .padding(.bottom, 16)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color(nsColor: .windowBackgroundColor))
+            .navigationTitle(selectedTab.title(t))
+            .toolbar {
+                ToolbarItemGroup(placement: .primaryAction) {
+                    GlyphStatusBadge(
+                        text: engine.canUseSSV ? t.sipDisabled : t.sipEnabled,
+                        color: engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber
+                    )
+
+                    Menu {
+                        ForEach(GlyphLang.allCases) { lang in
+                            Button { engine.language = lang } label: {
+                                HStack {
+                                    Text("\(lang.shortCode) · \(lang.displayName)")
+                                    if engine.language == lang { Image(systemName: "checkmark") }
+                                }
+                            }
+                        }
+                    } label: {
+                        Label(engine.language.shortCode, systemImage: "globe")
+                    }
+                }
             }
         }
-        .frame(minWidth: 920, minHeight: 620)
-        .preferredColorScheme(.dark)
+        .frame(minWidth: 900, minHeight: 600)
         .onAppear {
             if selectedApp == nil { selectedApp = engine.userApps.first }
             if selectedSystemApp == nil { selectedSystemApp = engine.systemApps.first }
         }
     }
 
-    // MARK: - Top Floating Pill Bar (Single-Line, Zero Wrapping)
-
-    private var topNavBar: some View {
-        HStack(spacing: 12) {
-            HStack(spacing: 9) {
-                GlyphIconView(size: 30)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Glyph")
-                        .font(.system(size: 14.5, weight: .bold))
-                        .foregroundColor(GlyphPalette.textPrimary)
-                        .lineLimit(1)
-                    Text("developed by ConradZn")
-                        .font(.system(size: 9.5, weight: .medium))
-                        .foregroundColor(GlyphPalette.lilac.opacity(0.88))
-                        .lineLimit(1)
-                }
+    private func sidebarRow(_ tab: GlyphTab) -> some View {
+        let colors: (Color, Color) = {
+            switch tab {
+            case .apps:      return (Color(red: 0.14, green: 0.62, blue: 1.0), Color(red: 0.02, green: 0.44, blue: 0.94))
+            case .folders:   return (Color(red: 0.24, green: 0.78, blue: 0.96), Color(red: 0.08, green: 0.58, blue: 0.86))
+            case .systemSSV: return (Color(red: 0.72, green: 0.36, blue: 0.98), Color(red: 0.52, green: 0.18, blue: 0.88))
+            case .settings:  return (Color(red: 0.56, green: 0.58, blue: 0.62), Color(red: 0.38, green: 0.40, blue: 0.44))
             }
-            .fixedSize(horizontal: true, vertical: false)
-
-            Spacer(minLength: 8)
-
-            HStack(spacing: 3) {
-                ForEach(GlyphTab.allCases) { tab in
-                    let isSelected = (selectedTab == tab)
-                    Button {
-                        withAnimation(.spring(response: 0.25, dampingFraction: 0.85)) { selectedTab = tab }
-                    } label: {
-                        HStack(spacing: 5) {
-                            Image(systemName: tab.icon)
-                                .font(.system(size: 11, weight: .semibold))
-                            Text(tab.title(t))
-                                .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
-                                .lineLimit(1)
-                        }
-                        .fixedSize(horizontal: true, vertical: false)
-                        .foregroundColor(isSelected ? GlyphPalette.obsidian : GlyphPalette.textSecondary)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(isSelected ? AnyShapeStyle(LinearGradient(colors: [Color.white, GlyphPalette.violet], startPoint: .leading, endPoint: .trailing)) : AnyShapeStyle(Color.white.opacity(0.001)))
-                        )
-                        .contentShape(Capsule(style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .contentShape(Capsule(style: .continuous))
-                }
-            }
-            .padding(4)
-            .background(Capsule().fill(GlyphPalette.surface).overlay(Capsule().strokeBorder(GlyphPalette.border, lineWidth: 1)))
-            .fixedSize(horizontal: true, vertical: false)
-
-            Spacer(minLength: 8)
-
-            HStack(spacing: 8) {
-                GlyphStatusBadge(
-                    text: engine.canUseSSV ? t.sipDisabled : t.sipEnabled,
-                    color: engine.canUseSSV ? GlyphPalette.emerald : GlyphPalette.amber
-                )
-
-                Menu {
-                    ForEach(GlyphLang.allCases) { lang in
-                        Button { engine.language = lang } label: {
-                            HStack {
-                                Text("\(lang.shortCode) · \(lang.displayName)")
-                                if engine.language == lang { Image(systemName: "checkmark") }
-                            }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "globe")
-                            .font(.system(size: 11, weight: .semibold))
-                            .foregroundColor(GlyphPalette.lilac)
-                        Text(engine.language.shortCode)
-                            .font(.system(size: 11, weight: .bold))
-                            .foregroundColor(GlyphPalette.textPrimary)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 8.5, weight: .bold))
-                            .foregroundColor(GlyphPalette.textSecondary)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 5.5)
-                    .background(GlyphPalette.surface, in: Capsule())
-                    .overlay(Capsule().strokeBorder(GlyphPalette.borderBright, lineWidth: 1))
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize(horizontal: true, vertical: false)
-            }
-            .fixedSize(horizontal: true, vertical: false)
+        }()
+        return HStack(spacing: 8) {
+            GlyphSettingsIconBadge(symbol: tab.icon, topColor: colors.0, bottomColor: colors.1)
+            Text(tab.title(t))
+                .font(.system(size: 13))
+                .lineLimit(1)
         }
     }
 

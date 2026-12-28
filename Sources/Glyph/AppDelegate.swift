@@ -24,12 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             defer: false
         )
         win.title = "Glyph"
-        win.titleVisibility = .hidden
-        win.titlebarAppearsTransparent = true
-        win.isMovableByWindowBackground = true
-        win.backgroundColor = NSColor(red: 0.0275, green: 0.0353, blue: 0.0510, alpha: 1.0)
-        win.appearance = NSAppearance(named: .darkAqua)
-        win.minSize = NSSize(width: 920, height: 620)
+        win.toolbarStyle = .unified
+        win.minSize = NSSize(width: 900, height: 600)
         win.contentViewController = hosting
         win.center()
 
