@@ -74,7 +74,7 @@ struct MainGlyphView: View {
                         Text("Glyph")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(.primary)
-                        Text("v1.1 · ConradZn")
+                        Text("v1.2 · ConradZn")
                             .font(.system(size: 11, weight: .medium))
                             .foregroundStyle(.secondary)
                     }
